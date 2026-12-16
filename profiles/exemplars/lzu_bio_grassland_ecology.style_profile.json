@@ -1,0 +1,192 @@
+{
+  "schema_version": "2.0.0",
+  "meta": {
+    "discipline": "生物、草学与生态学",
+    "exemplar_count": 3,
+    "total_cjk_chars": 86374,
+    "total_paragraphs": 574,
+    "total_sentences": 1667,
+    "extracted_at": "2026-12-12",
+    "copyright_note": "Contains aggregate statistical metrics only; no raw copyrighted exemplar prose or private metadata retained."
+  },
+  "quantitative_baseline": {
+    "sentence_len_mean": 70.35,
+    "sentence_len_std": 50.95,
+    "sentence_len_cv": 0.724,
+    "sentence_len_p25": 38.0,
+    "sentence_len_p50": 57.0,
+    "sentence_len_p75": 87.0,
+    "paragraph_len_mean": 150.48,
+    "paragraph_len_cv": 0.673,
+    "dash_per_1k_chars": 0.0,
+    "semicolon_per_1k_chars": 2.929,
+    "colon_per_1k_chars": 2.327,
+    "non_citation_parens_per_1k": 11.554,
+    "pangu_space_per_1k": 46.16,
+    "ai_skeleton_per_1k": 0.22,
+    "transition_total_per_1k_chars": 3.357
+  },
+  "ai_skeleton_breakdown_per_1k": {
+    "起手式与空壳开头": 0.081,
+    "前置话题壳": 0.104,
+    "结论提示冒号": 0.035,
+    "正文序数骨架复刻": 0.0,
+    "意义拔高套话": 0.0
+  },
+  "citation_system": {
+    "primary": "sequential_bracket",
+    "signal_counts": {
+      "sequential_bracket": 254,
+      "author_year": 185,
+      "footnote_circled": 14,
+      "footnote_lines": 20
+    }
+  },
+  "top_academic_verbs": [
+    [
+      "影响",
+      299
+    ],
+    [
+      "调控",
+      200
+    ],
+    [
+      "分析",
+      168
+    ],
+    [
+      "抑制",
+      131
+    ],
+    [
+      "促进",
+      100
+    ],
+    [
+      "表明",
+      98
+    ],
+    [
+      "比较",
+      67
+    ],
+    [
+      "诱导",
+      63
+    ],
+    [
+      "构建",
+      45
+    ],
+    [
+      "验证",
+      40
+    ],
+    [
+      "筛选",
+      28
+    ],
+    [
+      "鉴定",
+      26
+    ]
+  ],
+  "top_transition_markers": [
+    [
+      "进一步",
+      62
+    ],
+    [
+      "同时",
+      52
+    ],
+    [
+      "因此",
+      47
+    ],
+    [
+      "进而",
+      44
+    ],
+    [
+      "此外",
+      37
+    ],
+    [
+      "然而",
+      14
+    ],
+    [
+      "相反",
+      11
+    ],
+    [
+      "另一方面",
+      9
+    ],
+    [
+      "综上所述",
+      4
+    ],
+    [
+      "值得注意的是",
+      3
+    ]
+  ],
+  "per_exemplar_summary": [
+    {
+      "exemplar_id": "exemplar_01",
+      "format": "pdf",
+      "total_pages": 96,
+      "body_page_range": "11-85",
+      "body_pages_used": 75,
+      "footnote_lines_detected": 10,
+      "body_cjk_chars": 33386,
+      "sentence_len_mean": 64.41,
+      "sentence_len_cv": 0.609,
+      "semicolon_per_1k": 3.385,
+      "non_citation_parens_per_1k": 12.101,
+      "ai_skeleton_per_1k": 0.21,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_02",
+      "format": "pdf",
+      "total_pages": 87,
+      "body_page_range": "10-77",
+      "body_pages_used": 68,
+      "footnote_lines_detected": 7,
+      "body_cjk_chars": 24540,
+      "sentence_len_mean": 62.41,
+      "sentence_len_cv": 0.682,
+      "semicolon_per_1k": 2.16,
+      "non_citation_parens_per_1k": 6.153,
+      "ai_skeleton_per_1k": 0.285,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_03",
+      "format": "pdf",
+      "total_pages": 141,
+      "body_page_range": "10-121",
+      "body_pages_used": 112,
+      "footnote_lines_detected": 3,
+      "body_cjk_chars": 28448,
+      "sentence_len_mean": 87.45,
+      "sentence_len_cv": 0.773,
+      "semicolon_per_1k": 3.058,
+      "non_citation_parens_per_1k": 15.572,
+      "ai_skeleton_per_1k": 0.176,
+      "citation_primary": "author_year"
+    }
+  ],
+  "qualitative_patterns": {
+    "paragraph_rhythm": "[可结合本学科范例补充结果段与讨论段的典型论证顺序]",
+    "avoid_patterns": [
+      "综上所述，本文系统性地...",
+      "不仅如此，更标志着...",
+      "值得注意的是（无实质转折时）"
+    ]
+  }
+}

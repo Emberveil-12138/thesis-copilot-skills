@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0.0",
+  "meta": {
+    "source_file": "37a37136ef2242198dfa4f3e18cf9853.pdf (兰州大学博士/硕士学位论文写作规范示例)",
+    "template_archetype": "annotated_pdf_spec",
+    "doc_type": "thesis_master",
+    "extracted_at": "2026-11-30",
+    "cover_variants": [
+      "博士学术学位",
+      "博士专业学位",
+      "硕士学术学位",
+      "硕士专业学位"
+    ]
+  },
+  "page_setup": {
+    "paper_size": "A4",
+    "margins_cm": {
+      "top": 3.0,
+      "bottom": 2.54,
+      "left": 3.17,
+      "right": 3.17
+    },
+    "header_distance_cm": 2.0,
+    "footer_distance_cm": 2.0,
+    "header_left": "兰州大学硕士学位论文",
+    "header_right": "论文题目",
+    "page_number_front": "罗马大写数字（Ⅰ、Ⅱ…），中英文摘要与目录连续编号",
+    "page_number_body": "阿拉伯数字，Times New Roman 小五号，居中"
+  },
+  "styles": {
+    "abstract_cn_title": {
+      "font": "黑体",
+      "size_pt": 16,
+      "bold": true,
+      "align": "center",
+      "line_spacing": "single",
+      "space_before_pt": 24,
+      "space_after_pt": 18
+    },
+    "abstract_cn_body": {
+      "font": "宋体",
+      "size_pt": 12,
+      "first_line_indent_chars": 2,
+      "line_spacing_pt": 20
+    },
+    "keywords_cn": {
+      "font": "宋体",
+      "size_pt": 12,
+      "label_bold": true,
+      "delimiter": "逗号（，）",
+      "blank_line_before": 1
+    },
+    "abstract_en_title_doc": {
+      "font": "Times New Roman",
+      "size_pt": 16,
+      "bold": true,
+      "all_caps": true,
+      "align": "center",
+      "space_before_pt": 24,
+      "space_after_pt": 18
+    },
+    "abstract_en_heading": {
+      "font": "Arial",
+      "size_pt": 16,
+      "bold": true,
+      "align": "center",
+      "space_before_pt": 24,
+      "space_after_pt": 18
+    },
+    "abstract_en_body": {
+      "font": "Times New Roman",
+      "size_pt": 12,
+      "line_spacing_pt": 20
+    },
+    "keywords_en": {
+      "font": "Times New Roman",
+      "size_pt": 12,
+      "label_bold": true,
+      "delimiter": "逗号（,）",
+      "blank_line_before": 1
+    },
+    "heading_1": {
+      "font": "黑体",
+      "size_pt": 16,
+      "bold": true,
+      "align": "center",
+      "line_spacing": "single",
+      "space_before_pt": 24,
+      "space_after_pt": 18
+    },
+    "heading_2": {
+      "font": "黑体",
+      "size_pt": 14,
+      "align": "left",
+      "line_spacing": "single",
+      "space_before_pt": 24,
+      "space_after_pt": 6
+    },
+    "heading_3": {
+      "font": "黑体",
+      "size_pt": 12,
+      "align": "left",
+      "line_spacing": "single",
+      "space_before_pt": 12,
+      "space_after_pt": 6
+    },
+    "body": {
+      "font_east_asia": "宋体",
+      "font_ascii": "Times New Roman",
+      "size_pt": 12,
+      "align": "justify",
+      "first_line_indent_chars": 2,
+      "line_spacing_pt": 20
+    },
+    "footnote": {
+      "font_east_asia": "宋体",
+      "font_ascii": "Times New Roman",
+      "size_pt": 9,
+      "align": "left",
+      "line_spacing": "single",
+      "restart_each_page": true
+    },
+    "caption_figure": {
+      "font": "宋体",
+      "size_pt": 10.5,
+      "align": "center",
+      "position": "below",
+      "space_before_pt": 6,
+      "space_after_pt": 12,
+      "number_pattern": "图 2-1",
+      "gap_chars": 2
+    },
+    "caption_table": {
+      "font": "宋体",
+      "size_pt": 10.5,
+      "align": "center",
+      "position": "above",
+      "space_before_pt": 6,
+      "space_after_pt": 6,
+      "number_pattern": "表 2-1",
+      "gap_chars": 2,
+      "continued_prefix": "续表 X.X"
+    },
+    "references": {
+      "font_east_asia": "宋体",
+      "font_ascii": "Times New Roman",
+      "size_pt": 10.5,
+      "line_spacing_pt": 16,
+      "numbering": "[1]"
+    },
+    "achievements": {
+      "title_font": "黑体三号加粗居中",
+      "body_font": "宋体五号(英文TNR 10.5pt)",
+      "line_spacing_pt": 16
+    },
+    "acknowledgments": {
+      "title_font": "黑体三号加粗居中",
+      "body_font": "仿宋小四",
+      "line_spacing_pt": 16
+    },
+    "spine": {
+      "font": "仿宋四号",
+      "line_spacing_pt": 16,
+      "top_margin_cm": 3.0,
+      "bottom_margin_cm": 2.0
+    }
+  },
+  "word_count_guideline": "硕士学位论文一般 3 万字左右",
+  "unstructured_rules": [
+    "封面需删除示例中的所有绿色/红色标注文本框及多余学位类型封面",
+    "原创性声明与使用授权声明须从研究生综合管理信息系统打印带条形码页，签字打勾后扫描置入",
+    "仅涉密论文选“不宜公开”，申请延迟公开的仍选“可以公开”",
+    "封面导师姓名后必须备注职称（教授/研究员）"
+  ]
+}

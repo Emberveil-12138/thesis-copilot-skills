@@ -1,0 +1,348 @@
+{
+  "schema_version": "1.0.0",
+  "meta": {
+    "source_file": "附件3.兰州大学本科毕业论文（设计）模板（2023版）.docx",
+    "template_archetype": "docx_manuscript",
+    "doc_type": "thesis_undergrad",
+    "extracted_at": "2026-11-30",
+    "stats": {
+      "sections": 2,
+      "paragraphs": 141,
+      "nonempty_paragraphs": 74,
+      "tables": 1
+    }
+  },
+  "page_setup_by_section": [
+    {
+      "section_index": 0,
+      "paper_size_cm": {
+        "width": 21.0,
+        "height": 29.7
+      },
+      "margins_cm": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.0
+      },
+      "header_distance_cm": 2.0,
+      "footer_distance_cm": 2.0,
+      "different_first_page": false,
+      "header_text": null,
+      "footer_text": null
+    },
+    {
+      "section_index": 1,
+      "paper_size_cm": {
+        "width": 21.0,
+        "height": 29.7
+      },
+      "margins_cm": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 2.5,
+        "right": 2.0
+      },
+      "header_distance_cm": 1.5,
+      "footer_distance_cm": 1.5,
+      "different_first_page": false,
+      "header_text": "兰州大学本科毕业论文                                                  毕业论文题目",
+      "footer_text": null
+    }
+  ],
+  "detected_style_anchors": {
+    "integrity_statement_title": {
+      "paragraph_index": 27,
+      "sample_text": "诚信责任书",
+      "style_name": "Normal",
+      "alignment": "center",
+      "line_spacing_rule": "DOUBLE",
+      "line_spacing_value": 2.0,
+      "space_before_pt": null,
+      "space_after_pt": null,
+      "first_line_indent_pt": null,
+      "font_east_asia": "宋体",
+      "font_ascii": "宋体",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": true
+    },
+    "authorization_title": {
+      "paragraph_index": 34,
+      "sample_text": "关于毕业论文（设计）使用授权的声明",
+      "style_name": "Normal",
+      "alignment": "center",
+      "line_spacing_rule": "DOUBLE",
+      "line_spacing_value": 2.0,
+      "space_before_pt": null,
+      "space_after_pt": null,
+      "first_line_indent_pt": null,
+      "font_east_asia": "宋体",
+      "font_ascii": "宋体",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": true
+    },
+    "abstract_cn_title": {
+      "paragraph_index": 48,
+      "sample_text": "中文摘要",
+      "style_name": "Normal",
+      "alignment": "center",
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "first_line_indent_pt": null,
+      "font_east_asia": "黑体",
+      "font_ascii": "黑体",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": null
+    },
+    "keywords": {
+      "paragraph_index": 50,
+      "sample_text": "关键词：分析哲学；中国哲学家；哲学分析；哲学对话",
+      "style_name": "Normal",
+      "alignment": null,
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "first_line_indent_pt": null,
+      "font_east_asia": "宋体",
+      "font_ascii": "Calibri",
+      "size_pt": 12.0,
+      "size_label": "12.0pt (小四)",
+      "bold": true
+    },
+    "abstract_en_title": {
+      "paragraph_index": 53,
+      "sample_text": "Abstract",
+      "style_name": "Heading 1",
+      "alignment": "center",
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "first_line_indent_pt": null,
+      "font_east_asia": "Arial",
+      "font_ascii": "Arial",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": true
+    },
+    "toc_title": {
+      "paragraph_index": 61,
+      "sample_text": "目  录",
+      "style_name": "Normal",
+      "alignment": "center",
+      "line_spacing_rule": null,
+      "line_spacing_value": null,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "first_line_indent_pt": null,
+      "font_east_asia": "黑体",
+      "font_ascii": "黑体",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": true
+    },
+    "list_of_figures_title": {
+      "paragraph_index": 91,
+      "sample_text": "图/表  目  录",
+      "style_name": "Normal",
+      "alignment": "center",
+      "line_spacing_rule": null,
+      "line_spacing_value": null,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "first_line_indent_pt": null,
+      "font_east_asia": "黑体",
+      "font_ascii": "黑体",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": true
+    },
+    "introduction_title": {
+      "paragraph_index": 96,
+      "sample_text": "引 言",
+      "style_name": "Heading 1",
+      "alignment": "center",
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "first_line_indent_pt": null,
+      "font_east_asia": "黑体",
+      "font_ascii": "黑体",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": false
+    },
+    "body_placeholder": {
+      "paragraph_index": 97,
+      "sample_text": "××××××××××××××××××××××××××××××××××××××××××××××××××××××××××××",
+      "style_name": "段",
+      "alignment": null,
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": null,
+      "space_after_pt": null,
+      "first_line_indent_pt": 26.9,
+      "font_east_asia": "Times New Roman",
+      "font_ascii": "Times New Roman",
+      "size_pt": 12.0,
+      "size_label": "12.0pt (小四)",
+      "bold": null
+    },
+    "heading_1": {
+      "paragraph_index": 113,
+      "sample_text": "第一章  标题",
+      "style_name": "Heading 1",
+      "alignment": "center",
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "first_line_indent_pt": null,
+      "font_east_asia": "黑体",
+      "font_ascii": "黑体",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": false
+    },
+    "heading_2": {
+      "paragraph_index": 114,
+      "sample_text": "1.1 标题",
+      "style_name": "Heading 2",
+      "alignment": null,
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": null,
+      "space_after_pt": null,
+      "first_line_indent_pt": null,
+      "font_east_asia": "黑体",
+      "font_ascii": "黑体",
+      "size_pt": 14.0,
+      "size_label": "14.0pt (四号)",
+      "bold": false
+    },
+    "heading_3": {
+      "paragraph_index": 116,
+      "sample_text": "1.1.1 标题",
+      "style_name": "Normal",
+      "alignment": null,
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": null,
+      "space_after_pt": null,
+      "first_line_indent_pt": null,
+      "font_east_asia": "黑体",
+      "font_ascii": "黑体",
+      "size_pt": 12.0,
+      "size_label": "12.0pt (小四)",
+      "bold": null
+    },
+    "acknowledgments_title": {
+      "paragraph_index": 132,
+      "sample_text": "致  谢",
+      "style_name": "Heading 1",
+      "alignment": "center",
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "first_line_indent_pt": null,
+      "font_east_asia": "黑体",
+      "font_ascii": "黑体",
+      "size_pt": 16.0,
+      "size_label": "16.0pt (三号)",
+      "bold": false
+    }
+  },
+  "toc_styles": {
+    "toc_1": {
+      "paragraph_index": 62,
+      "sample_text": "中文摘要\tI",
+      "style_name": "toc 1",
+      "alignment": null,
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": null,
+      "space_after_pt": null,
+      "first_line_indent_pt": null,
+      "font_east_asia": "宋体",
+      "font_ascii": "宋体",
+      "size_pt": 14.0,
+      "size_label": "14.0pt (四号)",
+      "bold": true
+    },
+    "toc_2": {
+      "paragraph_index": 66,
+      "sample_text": "1.2 标题\t3",
+      "style_name": "toc 2",
+      "alignment": null,
+      "line_spacing_rule": "EXACTLY",
+      "line_spacing_value": 20.0,
+      "space_before_pt": 6.0,
+      "space_after_pt": null,
+      "first_line_indent_pt": 21.0,
+      "font_east_asia": "宋体",
+      "font_ascii": "宋体",
+      "size_pt": 12.0,
+      "size_label": "12.0pt (小四)",
+      "bold": null
+    }
+  },
+  "tables": [
+    {
+      "table_index": 0,
+      "num_rows": 3,
+      "num_cols": 1,
+      "checkbox_groups": [],
+      "rows": [
+        {
+          "row_index": 0,
+          "height_pt": 323.2,
+          "height_rule": "atLeast",
+          "cells": [
+            {
+              "col_start": 0,
+              "text": "导师评语 建议成绩 指导教师（签字）",
+              "is_fillable_blank": false
+            }
+          ]
+        },
+        {
+          "row_index": 1,
+          "height_pt": 147.4,
+          "height_rule": "atLeast",
+          "cells": [
+            {
+              "col_start": 0,
+              "text": "答辩委员会意见 答辩委员会负责人（签字）",
+              "is_fillable_blank": false
+            }
+          ]
+        },
+        {
+          "row_index": 2,
+          "height_pt": 153.4,
+          "height_rule": "atLeast",
+          "cells": [
+            {
+              "col_start": 0,
+              "text": "成绩 学院（盖章） 年 月 日",
+              "is_fillable_blank": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "template_quality_warnings": [
+    "Anchor 'heading_3' (P[116] '1.1.1 标题') uses 'Normal' + direct formatting instead of a named Heading style.",
+    "Header/footer distances differ across sections; verify front-matter vs body layout."
+  ],
+  "unstructured_rules": []
+}

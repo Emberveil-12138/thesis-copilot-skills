@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc
+.DS_Store
+Thumbs.db
+
+# Privacy & copyright guardrails: never commit personal advisor personas or copyrighted exemplar PDFs
+profiles/local_*.md
+profiles/local_*.json
+*.pdf
+exemplars_raw/
+.pytest_cache/

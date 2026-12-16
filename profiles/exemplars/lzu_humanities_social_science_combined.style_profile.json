@@ -1,0 +1,192 @@
+{
+  "schema_version": "2.0.0",
+  "meta": {
+    "discipline": "人文社科综合（公共管理/法学/社会学）",
+    "exemplar_count": 3,
+    "total_cjk_chars": 183532,
+    "total_paragraphs": 912,
+    "total_sentences": 2829,
+    "extracted_at": "2026-12-12",
+    "copyright_note": "Contains aggregate statistical metrics only; no raw copyrighted exemplar prose or private metadata retained."
+  },
+  "quantitative_baseline": {
+    "sentence_len_mean": 66.77,
+    "sentence_len_std": 62.98,
+    "sentence_len_cv": 0.943,
+    "sentence_len_p25": 37.0,
+    "sentence_len_p50": 56.0,
+    "sentence_len_p75": 84.0,
+    "paragraph_len_mean": 201.24,
+    "paragraph_len_cv": 0.747,
+    "dash_per_1k_chars": 0.245,
+    "semicolon_per_1k_chars": 0.861,
+    "colon_per_1k_chars": 1.248,
+    "non_citation_parens_per_1k": 1.122,
+    "pangu_space_per_1k": 4.375,
+    "ai_skeleton_per_1k": 0.425,
+    "transition_total_per_1k_chars": 2.98
+  },
+  "ai_skeleton_breakdown_per_1k": {
+    "起手式与空壳开头": 0.033,
+    "前置话题壳": 0.371,
+    "结论提示冒号": 0.0,
+    "正文序数骨架复刻": 0.005,
+    "意义拔高套话": 0.016
+  },
+  "citation_system": {
+    "primary": "footnote_circled",
+    "signal_counts": {
+      "sequential_bracket": 171,
+      "author_year": 2,
+      "footnote_circled": 211,
+      "footnote_lines": 510
+    }
+  },
+  "top_academic_verbs": [
+    [
+      "影响",
+      136
+    ],
+    [
+      "分析",
+      128
+    ],
+    [
+      "提出",
+      112
+    ],
+    [
+      "呈现",
+      97
+    ],
+    [
+      "探讨",
+      76
+    ],
+    [
+      "构建",
+      60
+    ],
+    [
+      "反映",
+      49
+    ],
+    [
+      "解释",
+      42
+    ],
+    [
+      "归责",
+      41
+    ],
+    [
+      "回应",
+      35
+    ],
+    [
+      "建构",
+      33
+    ],
+    [
+      "揭示",
+      32
+    ]
+  ],
+  "top_transition_markers": [
+    [
+      "同时",
+      105
+    ],
+    [
+      "因此",
+      100
+    ],
+    [
+      "进一步",
+      68
+    ],
+    [
+      "进而",
+      68
+    ],
+    [
+      "此外",
+      59
+    ],
+    [
+      "另一方面",
+      39
+    ],
+    [
+      "具体而言",
+      30
+    ],
+    [
+      "可见",
+      22
+    ],
+    [
+      "然而",
+      15
+    ],
+    [
+      "换言之",
+      12
+    ]
+  ],
+  "per_exemplar_summary": [
+    {
+      "exemplar_id": "exemplar_01",
+      "format": "pdf",
+      "total_pages": 95,
+      "body_page_range": "11-74",
+      "body_pages_used": 64,
+      "footnote_lines_detected": 4,
+      "body_cjk_chars": 53364,
+      "sentence_len_mean": 60.83,
+      "sentence_len_cv": 1.423,
+      "semicolon_per_1k": 0.712,
+      "non_citation_parens_per_1k": 1.462,
+      "ai_skeleton_per_1k": 0.375,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_02",
+      "format": "pdf",
+      "total_pages": 111,
+      "body_page_range": "8-106",
+      "body_pages_used": 99,
+      "footnote_lines_detected": 346,
+      "body_cjk_chars": 76467,
+      "sentence_len_mean": 73.75,
+      "sentence_len_cv": 0.648,
+      "semicolon_per_1k": 0.955,
+      "non_citation_parens_per_1k": 1.19,
+      "ai_skeleton_per_1k": 0.392,
+      "citation_primary": "footnote_circled"
+    },
+    {
+      "exemplar_id": "exemplar_03",
+      "format": "pdf",
+      "total_pages": 97,
+      "body_page_range": "8-89",
+      "body_pages_used": 82,
+      "footnote_lines_detected": 160,
+      "body_cjk_chars": 53701,
+      "sentence_len_mean": 64.58,
+      "sentence_len_cv": 0.733,
+      "semicolon_per_1k": 0.875,
+      "non_citation_parens_per_1k": 0.689,
+      "ai_skeleton_per_1k": 0.521,
+      "citation_primary": "footnote_numeric"
+    }
+  ],
+  "qualitative_patterns": {
+    "paragraph_rhythm": "[可结合本学科范例补充结果段与讨论段的典型论证顺序]",
+    "avoid_patterns": [
+      "综上所述，本文系统性地...",
+      "不仅如此，更标志着...",
+      "值得注意的是（无实质转折时）"
+    ]
+  }
+}

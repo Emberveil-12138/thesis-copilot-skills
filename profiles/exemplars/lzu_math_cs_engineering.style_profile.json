@@ -1,0 +1,177 @@
+{
+  "schema_version": "2.0.0",
+  "meta": {
+    "discipline": "数理与信息工程",
+    "exemplar_count": 2,
+    "total_cjk_chars": 40756,
+    "total_paragraphs": 261,
+    "total_sentences": 826,
+    "extracted_at": "2026-12-12",
+    "copyright_note": "Contains aggregate statistical metrics only; no raw copyrighted exemplar prose or private metadata retained."
+  },
+  "quantitative_baseline": {
+    "sentence_len_mean": 60.0,
+    "sentence_len_std": 71.38,
+    "sentence_len_cv": 1.19,
+    "sentence_len_p25": 36.0,
+    "sentence_len_p50": 48.0,
+    "sentence_len_p75": 64.0,
+    "paragraph_len_mean": 156.15,
+    "paragraph_len_cv": 0.729,
+    "dash_per_1k_chars": 0.025,
+    "semicolon_per_1k_chars": 1.399,
+    "colon_per_1k_chars": 3.411,
+    "non_citation_parens_per_1k": 9.127,
+    "pangu_space_per_1k": 39.602,
+    "ai_skeleton_per_1k": 0.27,
+    "transition_total_per_1k_chars": 5.717
+  },
+  "ai_skeleton_breakdown_per_1k": {
+    "起手式与空壳开头": 0.0,
+    "前置话题壳": 0.27,
+    "结论提示冒号": 0.0,
+    "正文序数骨架复刻": 0.0,
+    "意义拔高套话": 0.0
+  },
+  "citation_system": {
+    "primary": "sequential_bracket",
+    "signal_counts": {
+      "sequential_bracket": 170,
+      "author_year": 0,
+      "footnote_circled": 0,
+      "footnote_lines": 2
+    }
+  },
+  "top_academic_verbs": [
+    [
+      "预测",
+      96
+    ],
+    [
+      "验证",
+      37
+    ],
+    [
+      "提出",
+      34
+    ],
+    [
+      "评估",
+      24
+    ],
+    [
+      "分析",
+      23
+    ],
+    [
+      "反映",
+      19
+    ],
+    [
+      "表明",
+      16
+    ],
+    [
+      "影响",
+      15
+    ],
+    [
+      "探讨",
+      13
+    ],
+    [
+      "拟合",
+      9
+    ],
+    [
+      "比较",
+      7
+    ],
+    [
+      "解释",
+      7
+    ]
+  ],
+  "top_transition_markers": [
+    [
+      "进一步",
+      67
+    ],
+    [
+      "同时",
+      43
+    ],
+    [
+      "此外",
+      41
+    ],
+    [
+      "因此",
+      36
+    ],
+    [
+      "进而",
+      21
+    ],
+    [
+      "然而",
+      5
+    ],
+    [
+      "综上所述",
+      5
+    ],
+    [
+      "相反",
+      4
+    ],
+    [
+      "相比之下",
+      3
+    ],
+    [
+      "另一方面",
+      3
+    ]
+  ],
+  "per_exemplar_summary": [
+    {
+      "exemplar_id": "exemplar_01",
+      "format": "pdf",
+      "total_pages": 75,
+      "body_page_range": "7-67",
+      "body_pages_used": 61,
+      "footnote_lines_detected": 2,
+      "body_cjk_chars": 33770,
+      "sentence_len_mean": 50.97,
+      "sentence_len_cv": 0.471,
+      "semicolon_per_1k": 1.688,
+      "non_citation_parens_per_1k": 9.387,
+      "ai_skeleton_per_1k": 0.326,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_02",
+      "format": "pdf",
+      "total_pages": 57,
+      "body_page_range": "7-54",
+      "body_pages_used": 48,
+      "footnote_lines_detected": 0,
+      "body_cjk_chars": 6986,
+      "sentence_len_mean": 317.46,
+      "sentence_len_cv": 0.805,
+      "semicolon_per_1k": 0.0,
+      "non_citation_parens_per_1k": 7.873,
+      "ai_skeleton_per_1k": 0.0,
+      "citation_primary": "sequential_bracket"
+    }
+  ],
+  "qualitative_patterns": {
+    "paragraph_rhythm": "[可结合本学科范例补充结果段与讨论段的典型论证顺序]",
+    "avoid_patterns": [
+      "综上所述，本文系统性地...",
+      "不仅如此，更标志着...",
+      "值得注意的是（无实质转折时）"
+    ]
+  }
+}

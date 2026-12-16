@@ -1,0 +1,177 @@
+{
+  "schema_version": "2.0.0",
+  "meta": {
+    "discipline": "大气与地理科学",
+    "exemplar_count": 2,
+    "total_cjk_chars": 72721,
+    "total_paragraphs": 436,
+    "total_sentences": 1315,
+    "extracted_at": "2026-12-12",
+    "copyright_note": "Contains aggregate statistical metrics only; no raw copyrighted exemplar prose or private metadata retained."
+  },
+  "quantitative_baseline": {
+    "sentence_len_mean": 67.09,
+    "sentence_len_std": 42.56,
+    "sentence_len_cv": 0.634,
+    "sentence_len_p25": 39.0,
+    "sentence_len_p50": 59.0,
+    "sentence_len_p75": 84.0,
+    "paragraph_len_mean": 166.79,
+    "paragraph_len_cv": 0.729,
+    "dash_per_1k_chars": 0.0,
+    "semicolon_per_1k_chars": 2.654,
+    "colon_per_1k_chars": 2.365,
+    "non_citation_parens_per_1k": 5.418,
+    "pangu_space_per_1k": 44.623,
+    "ai_skeleton_per_1k": 0.385,
+    "transition_total_per_1k_chars": 3.685
+  },
+  "ai_skeleton_breakdown_per_1k": {
+    "起手式与空壳开头": 0.083,
+    "前置话题壳": 0.206,
+    "结论提示冒号": 0.096,
+    "正文序数骨架复刻": 0.0,
+    "意义拔高套话": 0.0
+  },
+  "citation_system": {
+    "primary": "sequential_bracket",
+    "signal_counts": {
+      "sequential_bracket": 144,
+      "author_year": 37,
+      "footnote_circled": 0,
+      "footnote_lines": 3
+    }
+  },
+  "top_academic_verbs": [
+    [
+      "影响",
+      202
+    ],
+    [
+      "分析",
+      134
+    ],
+    [
+      "预测",
+      104
+    ],
+    [
+      "表明",
+      83
+    ],
+    [
+      "呈现",
+      78
+    ],
+    [
+      "评估",
+      78
+    ],
+    [
+      "验证",
+      51
+    ],
+    [
+      "构建",
+      27
+    ],
+    [
+      "提出",
+      27
+    ],
+    [
+      "反映",
+      23
+    ],
+    [
+      "揭示",
+      18
+    ],
+    [
+      "拟合",
+      17
+    ]
+  ],
+  "top_transition_markers": [
+    [
+      "进一步",
+      74
+    ],
+    [
+      "因此",
+      46
+    ],
+    [
+      "此外",
+      37
+    ],
+    [
+      "同时",
+      36
+    ],
+    [
+      "进而",
+      19
+    ],
+    [
+      "然而",
+      15
+    ],
+    [
+      "另一方面",
+      10
+    ],
+    [
+      "综上所述",
+      7
+    ],
+    [
+      "值得注意的是",
+      6
+    ],
+    [
+      "具体而言",
+      6
+    ]
+  ],
+  "per_exemplar_summary": [
+    {
+      "exemplar_id": "exemplar_01",
+      "format": "pdf",
+      "total_pages": 59,
+      "body_page_range": "9-52",
+      "body_pages_used": 44,
+      "footnote_lines_detected": 2,
+      "body_cjk_chars": 24760,
+      "sentence_len_mean": 76.72,
+      "sentence_len_cv": 0.588,
+      "semicolon_per_1k": 1.696,
+      "non_citation_parens_per_1k": 7.754,
+      "ai_skeleton_per_1k": 0.404,
+      "citation_primary": "author_year"
+    },
+    {
+      "exemplar_id": "exemplar_02",
+      "format": "pdf",
+      "total_pages": 127,
+      "body_page_range": "17-119",
+      "body_pages_used": 103,
+      "footnote_lines_detected": 1,
+      "body_cjk_chars": 47961,
+      "sentence_len_mean": 62.74,
+      "sentence_len_cv": 0.648,
+      "semicolon_per_1k": 3.148,
+      "non_citation_parens_per_1k": 4.212,
+      "ai_skeleton_per_1k": 0.375,
+      "citation_primary": "sequential_bracket"
+    }
+  ],
+  "qualitative_patterns": {
+    "paragraph_rhythm": "[可结合本学科范例补充结果段与讨论段的典型论证顺序]",
+    "avoid_patterns": [
+      "综上所述，本文系统性地...",
+      "不仅如此，更标志着...",
+      "值得注意的是（无实质转折时）"
+    ]
+  }
+}

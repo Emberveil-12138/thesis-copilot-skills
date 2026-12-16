@@ -1,0 +1,162 @@
+{
+  "schema_version": "2.0.0",
+  "meta": {
+    "discipline": "公共管理（质性/扎根理论）",
+    "exemplar_count": 1,
+    "total_cjk_chars": 53364,
+    "total_paragraphs": 252,
+    "total_sentences": 904,
+    "extracted_at": "2026-12-12",
+    "copyright_note": "Contains aggregate statistical metrics only; no raw copyrighted exemplar prose or private metadata retained."
+  },
+  "quantitative_baseline": {
+    "sentence_len_mean": 60.83,
+    "sentence_len_std": 86.56,
+    "sentence_len_cv": 1.423,
+    "sentence_len_p25": 33.0,
+    "sentence_len_p50": 52.0,
+    "sentence_len_p75": 75.0,
+    "paragraph_len_mean": 211.76,
+    "paragraph_len_cv": 0.889,
+    "dash_per_1k_chars": 0.0,
+    "semicolon_per_1k_chars": 0.712,
+    "colon_per_1k_chars": 0.974,
+    "non_citation_parens_per_1k": 1.462,
+    "pangu_space_per_1k": 6.765,
+    "ai_skeleton_per_1k": 0.375,
+    "transition_total_per_1k_chars": 3.579
+  },
+  "ai_skeleton_breakdown_per_1k": {
+    "起手式与空壳开头": 0.037,
+    "前置话题壳": 0.3,
+    "结论提示冒号": 0.0,
+    "正文序数骨架复刻": 0.0,
+    "意义拔高套话": 0.037
+  },
+  "citation_system": {
+    "primary": "sequential_bracket",
+    "signal_counts": {
+      "sequential_bracket": 171,
+      "author_year": 2,
+      "footnote_circled": 0,
+      "footnote_lines": 4
+    }
+  },
+  "top_academic_verbs": [
+    [
+      "分析",
+      74
+    ],
+    [
+      "影响",
+      48
+    ],
+    [
+      "提出",
+      41
+    ],
+    [
+      "回应",
+      27
+    ],
+    [
+      "构建",
+      19
+    ],
+    [
+      "解释",
+      17
+    ],
+    [
+      "建构",
+      17
+    ],
+    [
+      "揭示",
+      15
+    ],
+    [
+      "探讨",
+      15
+    ],
+    [
+      "呈现",
+      12
+    ],
+    [
+      "比较",
+      10
+    ],
+    [
+      "强调",
+      8
+    ]
+  ],
+  "top_transition_markers": [
+    [
+      "因此",
+      50
+    ],
+    [
+      "同时",
+      29
+    ],
+    [
+      "此外",
+      21
+    ],
+    [
+      "另一方面",
+      20
+    ],
+    [
+      "进一步",
+      19
+    ],
+    [
+      "具体而言",
+      19
+    ],
+    [
+      "进而",
+      14
+    ],
+    [
+      "总之",
+      8
+    ],
+    [
+      "换言之",
+      4
+    ],
+    [
+      "然而",
+      3
+    ]
+  ],
+  "per_exemplar_summary": [
+    {
+      "exemplar_id": "exemplar_01",
+      "format": "pdf",
+      "total_pages": 95,
+      "body_page_range": "11-74",
+      "body_pages_used": 64,
+      "footnote_lines_detected": 4,
+      "body_cjk_chars": 53364,
+      "sentence_len_mean": 60.83,
+      "sentence_len_cv": 1.423,
+      "semicolon_per_1k": 0.712,
+      "non_citation_parens_per_1k": 1.462,
+      "ai_skeleton_per_1k": 0.375,
+      "citation_primary": "sequential_bracket"
+    }
+  ],
+  "qualitative_patterns": {
+    "paragraph_rhythm": "[可结合本学科范例补充结果段与讨论段的典型论证顺序]",
+    "avoid_patterns": [
+      "综上所述，本文系统性地...",
+      "不仅如此，更标志着...",
+      "值得注意的是（无实质转折时）"
+    ]
+  }
+}

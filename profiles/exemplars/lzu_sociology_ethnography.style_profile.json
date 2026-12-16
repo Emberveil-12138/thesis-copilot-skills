@@ -1,0 +1,162 @@
+{
+  "schema_version": "2.0.0",
+  "meta": {
+    "discipline": "社会学（网络民族志·页下数字脚注）",
+    "exemplar_count": 1,
+    "total_cjk_chars": 53701,
+    "total_paragraphs": 306,
+    "total_sentences": 881,
+    "extracted_at": "2026-12-12",
+    "copyright_note": "Contains aggregate statistical metrics only; no raw copyrighted exemplar prose or private metadata retained."
+  },
+  "quantitative_baseline": {
+    "sentence_len_mean": 64.58,
+    "sentence_len_std": 47.37,
+    "sentence_len_cv": 0.733,
+    "sentence_len_p25": 38.0,
+    "sentence_len_p50": 54.0,
+    "sentence_len_p75": 81.0,
+    "paragraph_len_mean": 175.49,
+    "paragraph_len_cv": 0.525,
+    "dash_per_1k_chars": 0.242,
+    "semicolon_per_1k_chars": 0.875,
+    "colon_per_1k_chars": 2.03,
+    "non_citation_parens_per_1k": 0.689,
+    "pangu_space_per_1k": 5.289,
+    "ai_skeleton_per_1k": 0.521,
+    "transition_total_per_1k_chars": 2.682
+  },
+  "ai_skeleton_breakdown_per_1k": {
+    "起手式与空壳开头": 0.019,
+    "前置话题壳": 0.466,
+    "结论提示冒号": 0.0,
+    "正文序数骨架复刻": 0.019,
+    "意义拔高套话": 0.019
+  },
+  "citation_system": {
+    "primary": "footnote_numeric",
+    "signal_counts": {
+      "sequential_bracket": 0,
+      "author_year": 0,
+      "footnote_circled": 11,
+      "footnote_lines": 160
+    }
+  },
+  "top_academic_verbs": [
+    [
+      "呈现",
+      73
+    ],
+    [
+      "分析",
+      41
+    ],
+    [
+      "影响",
+      38
+    ],
+    [
+      "构建",
+      29
+    ],
+    [
+      "促进",
+      18
+    ],
+    [
+      "反映",
+      17
+    ],
+    [
+      "揭示",
+      15
+    ],
+    [
+      "建构",
+      15
+    ],
+    [
+      "提出",
+      13
+    ],
+    [
+      "强调",
+      13
+    ],
+    [
+      "探讨",
+      10
+    ],
+    [
+      "比较",
+      6
+    ]
+  ],
+  "top_transition_markers": [
+    [
+      "同时",
+      36
+    ],
+    [
+      "因此",
+      33
+    ],
+    [
+      "进一步",
+      20
+    ],
+    [
+      "进而",
+      18
+    ],
+    [
+      "此外",
+      12
+    ],
+    [
+      "另一方面",
+      12
+    ],
+    [
+      "基于此",
+      4
+    ],
+    [
+      "可见",
+      4
+    ],
+    [
+      "具体而言",
+      2
+    ],
+    [
+      "然而",
+      1
+    ]
+  ],
+  "per_exemplar_summary": [
+    {
+      "exemplar_id": "exemplar_01",
+      "format": "pdf",
+      "total_pages": 97,
+      "body_page_range": "8-89",
+      "body_pages_used": 82,
+      "footnote_lines_detected": 160,
+      "body_cjk_chars": 53701,
+      "sentence_len_mean": 64.58,
+      "sentence_len_cv": 0.733,
+      "semicolon_per_1k": 0.875,
+      "non_citation_parens_per_1k": 0.689,
+      "ai_skeleton_per_1k": 0.521,
+      "citation_primary": "footnote_numeric"
+    }
+  ],
+  "qualitative_patterns": {
+    "paragraph_rhythm": "[可结合本学科范例补充结果段与讨论段的典型论证顺序]",
+    "avoid_patterns": [
+      "综上所述，本文系统性地...",
+      "不仅如此，更标志着...",
+      "值得注意的是（无实质转折时）"
+    ]
+  }
+}

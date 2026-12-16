@@ -1,0 +1,192 @@
+{
+  "schema_version": "2.0.0",
+  "meta": {
+    "discipline": "经管与社科实证（计量/实验）",
+    "exemplar_count": 3,
+    "total_cjk_chars": 118954,
+    "total_paragraphs": 668,
+    "total_sentences": 1868,
+    "extracted_at": "2026-12-12",
+    "copyright_note": "Contains aggregate statistical metrics only; no raw copyrighted exemplar prose or private metadata retained."
+  },
+  "quantitative_baseline": {
+    "sentence_len_mean": 70.09,
+    "sentence_len_std": 45.73,
+    "sentence_len_cv": 0.652,
+    "sentence_len_p25": 40.0,
+    "sentence_len_p50": 63.0,
+    "sentence_len_p75": 89.0,
+    "paragraph_len_mean": 178.07,
+    "paragraph_len_cv": 0.706,
+    "dash_per_1k_chars": 0.034,
+    "semicolon_per_1k_chars": 2.892,
+    "colon_per_1k_chars": 1.0,
+    "non_citation_parens_per_1k": 2.051,
+    "pangu_space_per_1k": 21.445,
+    "ai_skeleton_per_1k": 1.084,
+    "transition_total_per_1k_chars": 5.061
+  },
+  "ai_skeleton_breakdown_per_1k": {
+    "起手式与空壳开头": 0.084,
+    "前置话题壳": 0.95,
+    "结论提示冒号": 0.017,
+    "正文序数骨架复刻": 0.034,
+    "意义拔高套话": 0.0
+  },
+  "citation_system": {
+    "primary": "sequential_bracket",
+    "signal_counts": {
+      "sequential_bracket": 227,
+      "author_year": 202,
+      "footnote_circled": 0,
+      "footnote_lines": 15
+    }
+  },
+  "top_academic_verbs": [
+    [
+      "影响",
+      611
+    ],
+    [
+      "分析",
+      250
+    ],
+    [
+      "表明",
+      149
+    ],
+    [
+      "抑制",
+      111
+    ],
+    [
+      "促进",
+      110
+    ],
+    [
+      "提出",
+      59
+    ],
+    [
+      "验证",
+      36
+    ],
+    [
+      "比较",
+      36
+    ],
+    [
+      "构建",
+      34
+    ],
+    [
+      "呈现",
+      32
+    ],
+    [
+      "探讨",
+      32
+    ],
+    [
+      "解释",
+      25
+    ]
+  ],
+  "top_transition_markers": [
+    [
+      "进而",
+      127
+    ],
+    [
+      "同时",
+      107
+    ],
+    [
+      "进一步",
+      95
+    ],
+    [
+      "因此",
+      94
+    ],
+    [
+      "然而",
+      37
+    ],
+    [
+      "另一方面",
+      34
+    ],
+    [
+      "基于此",
+      33
+    ],
+    [
+      "此外",
+      29
+    ],
+    [
+      "可见",
+      19
+    ],
+    [
+      "具体而言",
+      14
+    ]
+  ],
+  "per_exemplar_summary": [
+    {
+      "exemplar_id": "exemplar_01",
+      "format": "pdf",
+      "total_pages": 105,
+      "body_page_range": "11-99",
+      "body_pages_used": 89,
+      "footnote_lines_detected": 14,
+      "body_cjk_chars": 55177,
+      "sentence_len_mean": 73.86,
+      "sentence_len_cv": 0.699,
+      "semicolon_per_1k": 2.972,
+      "non_citation_parens_per_1k": 2.048,
+      "ai_skeleton_per_1k": 1.559,
+      "citation_primary": "author_year"
+    },
+    {
+      "exemplar_id": "exemplar_02",
+      "format": "pdf",
+      "total_pages": 72,
+      "body_page_range": "9-54",
+      "body_pages_used": 46,
+      "footnote_lines_detected": 0,
+      "body_cjk_chars": 28042,
+      "sentence_len_mean": 64.72,
+      "sentence_len_cv": 0.568,
+      "semicolon_per_1k": 1.426,
+      "non_citation_parens_per_1k": 3.245,
+      "ai_skeleton_per_1k": 0.321,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_03",
+      "format": "pdf",
+      "total_pages": 94,
+      "body_page_range": "9-85",
+      "body_pages_used": 77,
+      "footnote_lines_detected": 1,
+      "body_cjk_chars": 35735,
+      "sentence_len_mean": 69.2,
+      "sentence_len_cv": 0.621,
+      "semicolon_per_1k": 3.918,
+      "non_citation_parens_per_1k": 1.119,
+      "ai_skeleton_per_1k": 0.951,
+      "citation_primary": "author_year"
+    }
+  ],
+  "qualitative_patterns": {
+    "paragraph_rhythm": "[可结合本学科范例补充结果段与讨论段的典型论证顺序]",
+    "avoid_patterns": [
+      "综上所述，本文系统性地...",
+      "不仅如此，更标志着...",
+      "值得注意的是（无实质转折时）"
+    ]
+  }
+}

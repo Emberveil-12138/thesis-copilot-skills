@@ -1,0 +1,342 @@
+{
+  "schema_version": "2.0.0",
+  "meta": {
+    "discipline": "兰州大学多学科硕士论文综合基线（13篇）",
+    "exemplar_count": 13,
+    "total_cjk_chars": 502337,
+    "total_paragraphs": 2851,
+    "total_sentences": 8505,
+    "extracted_at": "2026-12-12",
+    "copyright_note": "Contains aggregate statistical metrics only; no raw copyrighted exemplar prose or private metadata retained."
+  },
+  "quantitative_baseline": {
+    "sentence_len_mean": 67.59,
+    "sentence_len_std": 55.42,
+    "sentence_len_cv": 0.82,
+    "sentence_len_p25": 38.0,
+    "sentence_len_p50": 57.0,
+    "sentence_len_p75": 84.0,
+    "paragraph_len_mean": 176.2,
+    "paragraph_len_cv": 0.736,
+    "dash_per_1k_chars": 0.1,
+    "semicolon_per_1k_chars": 2.001,
+    "colon_per_1k_chars": 1.712,
+    "non_citation_parens_per_1k": 4.407,
+    "pangu_space_per_1k": 24.286,
+    "ai_skeleton_per_1k": 0.528,
+    "transition_total_per_1k_chars": 3.862
+  },
+  "ai_skeleton_breakdown_per_1k": {
+    "起手式与空壳开头": 0.058,
+    "前置话题壳": 0.43,
+    "结论提示冒号": 0.024,
+    "正文序数骨架复刻": 0.01,
+    "意义拔高套话": 0.006
+  },
+  "citation_system": {
+    "primary": "footnote_circled",
+    "signal_counts": {
+      "sequential_bracket": 966,
+      "author_year": 426,
+      "footnote_circled": 225,
+      "footnote_lines": 550
+    }
+  },
+  "top_academic_verbs": [
+    [
+      "影响",
+      1263
+    ],
+    [
+      "分析",
+      703
+    ],
+    [
+      "表明",
+      357
+    ],
+    [
+      "抑制",
+      256
+    ],
+    [
+      "促进",
+      249
+    ],
+    [
+      "提出",
+      249
+    ],
+    [
+      "预测",
+      239
+    ],
+    [
+      "呈现",
+      232
+    ],
+    [
+      "调控",
+      205
+    ],
+    [
+      "构建",
+      172
+    ],
+    [
+      "验证",
+      170
+    ],
+    [
+      "比较",
+      149
+    ]
+  ],
+  "top_transition_markers": [
+    [
+      "进一步",
+      366
+    ],
+    [
+      "同时",
+      343
+    ],
+    [
+      "因此",
+      323
+    ],
+    [
+      "进而",
+      279
+    ],
+    [
+      "此外",
+      203
+    ],
+    [
+      "另一方面",
+      95
+    ],
+    [
+      "然而",
+      86
+    ],
+    [
+      "具体而言",
+      55
+    ],
+    [
+      "可见",
+      45
+    ],
+    [
+      "基于此",
+      42
+    ]
+  ],
+  "per_exemplar_summary": [
+    {
+      "exemplar_id": "exemplar_01",
+      "format": "pdf",
+      "total_pages": 95,
+      "body_page_range": "11-74",
+      "body_pages_used": 64,
+      "footnote_lines_detected": 4,
+      "body_cjk_chars": 53364,
+      "sentence_len_mean": 60.83,
+      "sentence_len_cv": 1.423,
+      "semicolon_per_1k": 0.712,
+      "non_citation_parens_per_1k": 1.462,
+      "ai_skeleton_per_1k": 0.375,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_02",
+      "format": "pdf",
+      "total_pages": 111,
+      "body_page_range": "8-106",
+      "body_pages_used": 99,
+      "footnote_lines_detected": 346,
+      "body_cjk_chars": 76467,
+      "sentence_len_mean": 73.75,
+      "sentence_len_cv": 0.648,
+      "semicolon_per_1k": 0.955,
+      "non_citation_parens_per_1k": 1.19,
+      "ai_skeleton_per_1k": 0.392,
+      "citation_primary": "footnote_circled"
+    },
+    {
+      "exemplar_id": "exemplar_03",
+      "format": "pdf",
+      "total_pages": 97,
+      "body_page_range": "8-89",
+      "body_pages_used": 82,
+      "footnote_lines_detected": 160,
+      "body_cjk_chars": 53701,
+      "sentence_len_mean": 64.58,
+      "sentence_len_cv": 0.733,
+      "semicolon_per_1k": 0.875,
+      "non_citation_parens_per_1k": 0.689,
+      "ai_skeleton_per_1k": 0.521,
+      "citation_primary": "footnote_numeric"
+    },
+    {
+      "exemplar_id": "exemplar_04",
+      "format": "pdf",
+      "total_pages": 105,
+      "body_page_range": "11-99",
+      "body_pages_used": 89,
+      "footnote_lines_detected": 14,
+      "body_cjk_chars": 55177,
+      "sentence_len_mean": 73.86,
+      "sentence_len_cv": 0.699,
+      "semicolon_per_1k": 2.972,
+      "non_citation_parens_per_1k": 2.048,
+      "ai_skeleton_per_1k": 1.559,
+      "citation_primary": "author_year"
+    },
+    {
+      "exemplar_id": "exemplar_05",
+      "format": "pdf",
+      "total_pages": 72,
+      "body_page_range": "9-54",
+      "body_pages_used": 46,
+      "footnote_lines_detected": 0,
+      "body_cjk_chars": 28042,
+      "sentence_len_mean": 64.72,
+      "sentence_len_cv": 0.568,
+      "semicolon_per_1k": 1.426,
+      "non_citation_parens_per_1k": 3.245,
+      "ai_skeleton_per_1k": 0.321,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_06",
+      "format": "pdf",
+      "total_pages": 94,
+      "body_page_range": "9-85",
+      "body_pages_used": 77,
+      "footnote_lines_detected": 1,
+      "body_cjk_chars": 35735,
+      "sentence_len_mean": 69.2,
+      "sentence_len_cv": 0.621,
+      "semicolon_per_1k": 3.918,
+      "non_citation_parens_per_1k": 1.119,
+      "ai_skeleton_per_1k": 0.951,
+      "citation_primary": "author_year"
+    },
+    {
+      "exemplar_id": "exemplar_07",
+      "format": "pdf",
+      "total_pages": 59,
+      "body_page_range": "9-52",
+      "body_pages_used": 44,
+      "footnote_lines_detected": 2,
+      "body_cjk_chars": 24760,
+      "sentence_len_mean": 76.72,
+      "sentence_len_cv": 0.588,
+      "semicolon_per_1k": 1.696,
+      "non_citation_parens_per_1k": 7.754,
+      "ai_skeleton_per_1k": 0.404,
+      "citation_primary": "author_year"
+    },
+    {
+      "exemplar_id": "exemplar_08",
+      "format": "pdf",
+      "total_pages": 127,
+      "body_page_range": "17-119",
+      "body_pages_used": 103,
+      "footnote_lines_detected": 1,
+      "body_cjk_chars": 47961,
+      "sentence_len_mean": 62.74,
+      "sentence_len_cv": 0.648,
+      "semicolon_per_1k": 3.148,
+      "non_citation_parens_per_1k": 4.212,
+      "ai_skeleton_per_1k": 0.375,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_09",
+      "format": "pdf",
+      "total_pages": 75,
+      "body_page_range": "7-67",
+      "body_pages_used": 61,
+      "footnote_lines_detected": 2,
+      "body_cjk_chars": 33770,
+      "sentence_len_mean": 50.97,
+      "sentence_len_cv": 0.471,
+      "semicolon_per_1k": 1.688,
+      "non_citation_parens_per_1k": 9.387,
+      "ai_skeleton_per_1k": 0.326,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_10",
+      "format": "pdf",
+      "total_pages": 57,
+      "body_page_range": "7-54",
+      "body_pages_used": 48,
+      "footnote_lines_detected": 0,
+      "body_cjk_chars": 6986,
+      "sentence_len_mean": 317.46,
+      "sentence_len_cv": 0.805,
+      "semicolon_per_1k": 0.0,
+      "non_citation_parens_per_1k": 7.873,
+      "ai_skeleton_per_1k": 0.0,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_11",
+      "format": "pdf",
+      "total_pages": 96,
+      "body_page_range": "11-85",
+      "body_pages_used": 75,
+      "footnote_lines_detected": 10,
+      "body_cjk_chars": 33386,
+      "sentence_len_mean": 64.41,
+      "sentence_len_cv": 0.609,
+      "semicolon_per_1k": 3.385,
+      "non_citation_parens_per_1k": 12.101,
+      "ai_skeleton_per_1k": 0.21,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_12",
+      "format": "pdf",
+      "total_pages": 87,
+      "body_page_range": "10-77",
+      "body_pages_used": 68,
+      "footnote_lines_detected": 7,
+      "body_cjk_chars": 24540,
+      "sentence_len_mean": 62.41,
+      "sentence_len_cv": 0.682,
+      "semicolon_per_1k": 2.16,
+      "non_citation_parens_per_1k": 6.153,
+      "ai_skeleton_per_1k": 0.285,
+      "citation_primary": "sequential_bracket"
+    },
+    {
+      "exemplar_id": "exemplar_13",
+      "format": "pdf",
+      "total_pages": 141,
+      "body_page_range": "10-121",
+      "body_pages_used": 112,
+      "footnote_lines_detected": 3,
+      "body_cjk_chars": 28448,
+      "sentence_len_mean": 87.45,
+      "sentence_len_cv": 0.773,
+      "semicolon_per_1k": 3.058,
+      "non_citation_parens_per_1k": 15.572,
+      "ai_skeleton_per_1k": 0.176,
+      "citation_primary": "author_year"
+    }
+  ],
+  "qualitative_patterns": {
+    "paragraph_rhythm": "[可结合本学科范例补充结果段与讨论段的典型论证顺序]",
+    "avoid_patterns": [
+      "综上所述，本文系统性地...",
+      "不仅如此，更标志着...",
+      "值得注意的是（无实质转折时）"
+    ]
+  }
+}

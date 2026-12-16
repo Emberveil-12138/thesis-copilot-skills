@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "meta": {
+    "source_file": "LZUThesis_xb.cls",
+    "template_archetype": "latex_cls",
+    "doc_type": "thesis_undergrad_latex",
+    "extracted_at": "2026-11-30",
+    "stats": {
+      "lines": 944
+    }
+  },
+  "latex_directives": {
+    "base_class": "ctexbook",
+    "class_options": {
+      "12pt": "true",
+      "a4paper": "true",
+      "UTF8": "true",
+      "openany": "true",
+      "oneside": "true",
+      "fontset": "none"
+    },
+    "geometry_parsed": {
+      "top": "2.5cm",
+      "bottom": "2.5cm",
+      "outer": "2cm",
+      "inner": "2.5cm",
+      "headheight": "1cm",
+      "footskip": "1cm",
+      "heightrounded": "true"
+    },
+    "cjk_fonts_declared": [
+      "FandolFang-Regular.otf",
+      "FandolHei-Regular.otf",
+      "FandolSong-Regular.otf",
+      "SimHei",
+      "SimSun"
+    ],
+    "headers_footers": {
+      "lhead": [
+        "\\zihao{-5}兰州大学本科毕业论文（设计）"
+      ],
+      "rhead": [
+        "\\zihao{-5}\\@title"
+      ],
+      "cfoot": [
+        "\\zihao{5}\\LZUSongFont\\thepage",
+        "\\zihao{5}\\LZUSongFont\\thepage"
+      ]
+    },
+    "linespread_values": [
+      "1",
+      "1.3889"
+    ],
+    "baselineskip_values": [
+      "16pt",
+      "20pt"
+    ],
+    "captionsetup": [
+      {
+        "target": "figure",
+        "raw": "aboveskip=6pt, belowskip=12pt"
+      },
+      {
+        "target": "table",
+        "raw": "aboveskip=6pt, belowskip=6pt"
+      },
+      {
+        "target": "global",
+        "raw": "font={wuhao, singlespacing},  % 五号字(10.5pt)，单倍行距\n    font+=singlespacing,          % 确保单倍行距\n    labelsep=quad,                % 标签与标题之间空1个汉字符\n    skip=0pt                      % 覆盖默认的skip设置"
+      },
+      {
+        "target": "figure",
+        "raw": "font={wuhao, singlespacing}, position=below, justification=raggedright"
+      },
+      {
+        "target": "table",
+        "raw": "font={wuhao, singlespacing}, position=above, justification=raggedright"
+      }
+    ],
+    "bibliography_style": "bib/lzubib",
+    "has_ctexset": true
+  },
+  "template_quality_warnings": [
+    "Caption setup for [figure] uses 'justification=raggedright' (left-aligned); verify against university spec (often centered).",
+    "Caption setup for [table] uses 'justification=raggedright' (left-aligned); verify against university spec (often centered)."
+  ],
+  "unstructured_rules": []
+}
