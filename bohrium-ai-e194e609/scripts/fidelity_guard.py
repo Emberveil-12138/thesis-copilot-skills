@@ -165,9 +165,9 @@ def _check_clause_citation_and_polarity(
                 if len(ot) >= 2 and len(rt) >= 2:
                     overlap = len(ot & rt) / max(1, len(ot | rt))
                     if overlap < 0.25:
-                        extra_blocks.append({
+                        extra_warns.append({
                             "code": "CITATION_ATTRIBUTION_SHIFT",
-                            "detail": f"Citation {cite_key} moved to a different claim clause (token overlap {overlap:.2f}).",
+                            "detail": f"Citation {cite_key} clause overlap low ({overlap:.2f}); verify attribution stayed on original claim.",
                         })
                     elif overlap < 0.45:
                         extra_warns.append({
@@ -383,10 +383,16 @@ def check_item(
                         "detail": f"Original had {o_mod['present']}; rewrite introduced forbidden stronger markers {new_strong}.",
                     })
                 if not r_mod["present"]:
-                    blocks.append({
-                        "code": f"MODALITY_DROPPED_{tier.upper()}",
-                        "detail": f"Original modality markers {o_mod['present']} were completely removed.",
-                    })
+                    if tier in ("planned_pending", "constructed_example", "self_report"):
+                        blocks.append({
+                            "code": f"MODALITY_DROPPED_{tier.upper()}",
+                            "detail": f"Original status markers {o_mod['present']} were completely removed.",
+                        })
+                    else:
+                        warns.append({
+                            "code": f"MODALITY_DROPPED_{tier.upper()}",
+                            "detail": f"Original {tier} markers {o_mod['present']} rephrased/removed; verify claim strength did not increase.",
+                        })
 
         # Soft hedges (理论上 / in principle) -> WARN only if removed
         o_soft = set(orig_locks.get("soft_hedges", []))

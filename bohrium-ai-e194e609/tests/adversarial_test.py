@@ -173,7 +173,7 @@ def run_all() -> int:
         _draft("土壤水分驱动根系伸长[2]，而气温主要控制花期物候[1]。"),
         CFG,
     )
-    ok("FN-12 citation attribution swap BLOCKED", any(b["code"] == "CITATION_ATTRIBUTION_SHIFT" for b in r["blocks"]), str(r["blocks"]))
+    ok("FN-12 citation attribution low-overlap WARNED (non-blocking)", any(w["code"] == "CITATION_ATTRIBUTION_SHIFT" for w in r["warns"]) and not r["blocks"], str(r))
 
     # FN-13: Split Chinese status upgrade (拟 -> 已通过实验验证)
     r = check_item(_item("本方法拟在后续阶段开展现场验证。"), _draft("本方法已通过现场实验验证。"), CFG)
@@ -357,6 +357,25 @@ def run_all() -> int:
     # R10: _strip_redundant_eid exact ID match (E1 must not strip E10; [E01] must strip)
     from write_result import _strip_redundant_eid
     ok("AUDIT-12 _strip_redundant_eid exact match & brackets", _strip_redundant_eid("E1", "E10 Keep ten.") == "E10 Keep ten." and _strip_redundant_eid("E01", "[E01] Clean.") == "Clean.", "")
+
+    # v6.0 Hard/Soft Guard Calibration regressions
+    r = check_item(
+        _item("结果表明叶片厚度与海拔呈显著正相关。"),
+        _draft("随海拔升高，叶片厚度呈同步增加趋势。"),
+        CFG,
+    )
+    ok("v6-1 correlation rephrased without causal upgrade -> WARN (not BLOCK)",
+       any(w["code"] == "MODALITY_DROPPED_HEDGED_CORRELATIONAL" for w in r["warns"]) and not r["blocks"],
+       str(r))
+
+    r = check_item(
+        _item("本概念方案拟在后续外场试飞中验证叶片裂纹检出率。"),
+        _draft("本方案完成了外场试飞并验证了叶片裂纹检出率。"),
+        CFG,
+    )
+    ok("v6-2 planned_pending upgraded to verified -> still HARD BLOCK",
+       bool(r["blocks"]) and any("MODALITY_UPGRADE" in b["code"] or "MODALITY_DROPPED_PLANNED_PENDING" == b["code"] for b in r["blocks"]),
+       str(r))
 
     print(f"ALL {passed}/{passed} ADVERSARIAL & REGRESSION TESTS PASSED!")
     return passed

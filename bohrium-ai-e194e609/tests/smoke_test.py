@@ -187,7 +187,11 @@ def run_tests() -> None:
         f.read_text(encoding="utf-8")
         total_bytes += sz
     assert total_bytes <= 2 * 1024 * 1024, f"Total size > 2MB: {total_bytes}"
-    print(f"[PASS] Test 5: Harbor strict pure-text gate passed ({len(all_files)} UTF-8 text files, {total_bytes / 1024:.1f} KB, 0 binaries, 0 __pycache__)")
+    # DSH compaction-tool-result-pruner safety gate (thresholdChars = 8192)
+    for md_rel in ["SKILL.md"] + [str(p.relative_to(ROOT)) for p in sorted((ROOT / "references").glob("*.md"))]:
+        md_chars = len((ROOT / md_rel).read_text(encoding="utf-8"))
+        assert md_chars <= 6800, f"DSH pruner risk: {md_rel} has {md_chars} chars (>6800 safety ceiling)"
+    print(f"[PASS] Test 5: Harbor strict pure-text & DSH <=6800-char pruner gate passed ({len(all_files)} UTF-8 text files, {total_bytes / 1024:.1f} KB, 0 binaries, 0 __pycache__)")
 
     # 6. Official input.json relative path + SHA-256 + common/ resolution (launched with -B)
     with tempfile.TemporaryDirectory() as td6:
