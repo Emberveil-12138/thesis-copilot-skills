@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AcademicFidelityRewriteConfig",
+  "type": "object",
+  "required": [
+    "genre",
+    "language",
+    "target_mode",
+    "locked_ranges",
+    "model_settings"
+  ],
+  "properties": {
+    "genre": {
+      "type": "string",
+      "enum": [
+        "engineering_feasibility_report",
+        "ecology_research_paper",
+        "education_linguistics_paper",
+        "journal_article",
+        "thesis",
+        "proposal"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "zh",
+        "en",
+        "bilingual"
+      ]
+    },
+    "target_mode": {
+      "type": "string",
+      "enum": [
+        "numbered_e0x_and_highlight",
+        "yellow_highlight",
+        "explicit_ids"
+      ]
+    },
+    "allow_no_edit_keep": {
+      "type": "boolean",
+      "default": true
+    },
+    "locked_ranges": {
+      "type": "object",
+      "properties": {
+        "citations": {
+          "type": "boolean"
+        },
+        "numbers_stats": {
+          "type": "boolean"
+        },
+        "study_status_modalities": {
+          "type": "boolean"
+        },
+        "comparison_directions_and_exceptions": {
+          "type": "boolean"
+        },
+        "unnumbered_paragraphs_readonly": {
+          "type": "boolean"
+        },
+        "custom_regex": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "author_requirements": {
+      "type": "object",
+      "properties": {
+        "preserve_terminology": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "max_length_delta_ratio": {
+          "type": "number"
+        },
+        "forbid_colloquialisms": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "model_settings": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "temperature": {
+          "type": "number"
+        },
+        "top_p": {
+          "type": "number"
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "max_turn_budget": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

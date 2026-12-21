@@ -1,0 +1,27 @@
+{
+  "genre": "journal_article",
+  "language": "auto",
+  "target_mode": "numbered_e0x_and_highlight",
+  "allow_no_edit_keep": true,
+  "locked_ranges": {
+    "citations": true,
+    "numbers_stats": true,
+    "study_status_modalities": true,
+    "comparison_directions_and_exceptions": true,
+    "unnumbered_paragraphs_readonly": true,
+    "custom_regex": []
+  },
+  "author_requirements": {
+    "preserve_terminology": [],
+    "max_length_delta_ratio": 0.55,
+    "forbid_colloquialisms": true,
+    "notes": "Deliver paste-ready replacement text strictly matching original language and paragraph function."
+  },
+  "model_settings": {
+    "model": "harness-provided",
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "seed": null,
+    "max_turn_budget": 14
+  }
+}

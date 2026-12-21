@@ -1,0 +1,123 @@
+{
+  "case_id": "SYNTHETIC_DEMO_01",
+  "result": {
+    "edited_items": [
+      {
+        "item_id": "E01",
+        "source_loc": "p[1]",
+        "decision": "NO_EDIT_KEEP",
+        "original_text": "E01 本方案拟在下一阶段开展风电叶片检测验证，验收阈值待冻结（误差≤2.5 mm）。",
+        "rewritten_text": "E01 本方案拟在下一阶段开展风电叶片检测验证，验收阈值待冻结（误差≤2.5 mm）。",
+        "paragraph_function": "",
+        "repetition_type": "",
+        "rationale": "Original directly states pending validation stage and to-be-frozen threshold without AI fluff.",
+        "evidence_risks": []
+      },
+      {
+        "item_id": "E02",
+        "source_loc": "p[2]",
+        "decision": "LIGHT_SURGICAL",
+        "original_text": "E02 综上所述，叶面积随海拔上升而显著下降（p < 0.05），但种子质量为例外，与零模型无显著差异[1-2]。",
+        "rewritten_text": "叶面积随海拔上升而显著下降（p < 0.05），但种子质量为例外，与零模型无显著差异[1, 2]。",
+        "paragraph_function": "",
+        "repetition_type": "",
+        "rationale": "Removed hollow opener '综上所述' while keeping direction, seed-mass exception, null model, and citations.",
+        "evidence_risks": []
+      },
+      {
+        "item_id": "E03",
+        "source_loc": "p[3]",
+        "decision": "LIGHT_SURGICAL",
+        "original_text": "E03 It is worth noting that this proposed illustrative example suggests that self-reported code-switching may differ from classroom interaction sequence (Smith et al., 2023).",
+        "rewritten_text": "This proposed illustrative example suggests that self-reported code-switching may differ from classroom interaction sequence (Smith et al., 2023).",
+        "paragraph_function": "",
+        "repetition_type": "",
+        "rationale": "Removed 'It is worth noting that' while preserving proposed/illustrative status, self-report vs interaction sequence, and citation.",
+        "evidence_risks": []
+      }
+    ],
+    "replacement_markdown": "# Paste-Ready Replacement Segments (SYNTHETIC_DEMO_01)\n\n## E01\n\n本方案拟在下一阶段开展风电叶片检测验证，验收阈值待冻结（误差≤2.5 mm）。\n\n## E02\n\n叶面积随海拔上升而显著下降（p < 0.05），但种子质量为例外，与零模型无显著差异[1, 2]。\n\n## E03\n\nThis proposed illustrative example suggests that self-reported code-switching may differ from classroom interaction sequence (Smith et al., 2023).\n",
+    "fidelity_checklist_markdown": "# Fidelity Verification Checklist (SYNTHETIC_DEMO_01)\n\n| ID | Loc | Decision | Gate | Numbers | Citations | Modality/Dir | AI-Tells (Before->After) | Status | Notes / Risks |\n| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |\n| E01 | p[1] | NO_EDIT_KEEP | PASS | PASS | PASS | PASS | 0 -> 0 | OK | Original directly states pending validation stage and to-be-frozen threshold without AI fluff. |\n| E02 | p[2] | LIGHT_SURGICAL | PASS | PASS | PASS | PASS | 1 -> 0 | OK | Removed hollow opener '综上所述' while keeping direction, seed-mass exception, null model, and citations. |\n| E03 | p[3] | LIGHT_SURGICAL | PASS | PASS | PASS | PASS | 1 -> 0 | OK | Removed 'It is worth noting that' while preserving proposed/illustrative status, self-report vs interaction sequence, and citation. |\n\n## Original vs. Rewrite Mapping (原稿与改稿对照)\n\n- **E01** (`NO_EDIT_KEEP`, `OK`)\n  - Original: E01 本方案拟在下一阶段开展风电叶片检测验证，验收阈值待冻结（误差≤2.5 mm）。\n  - Rewrite: 本方案拟在下一阶段开展风电叶片检测验证，验收阈值待冻结（误差≤2.5 mm）。\n- **E02** (`LIGHT_SURGICAL`, `OK`)\n  - Original: E02 综上所述，叶面积随海拔上升而显著下降（p < 0.05），但种子质量为例外，与零模型无显著差异[1-2]。\n  - Rewrite: 叶面积随海拔上升而显著下降（p < 0.05），但种子质量为例外，与零模型无显著差异[1, 2]。\n- **E03** (`LIGHT_SURGICAL`, `OK`)\n  - Original: E03 It is worth noting that this proposed illustrative example suggests that self-reporte…\n  - Rewrite: This proposed illustrative example suggests that self-reported code-switching may differ …\n\n## Items Requiring Review (待复核项)\n\n- None — all items passed deterministic fidelity checks with zero warnings.\n"
+  },
+  "evidence": {
+    "doc_filename": "synthetic_non_benchmark_fixture.docx",
+    "doc_sha256": "03fcd50f0997f3b3f437a69f2a137818e8569804aa7f7b59ba7be1bf153edc2a",
+    "readonly_blocks_count": 2,
+    "readonly_context_unchanged": true,
+    "item_evidence": [
+      {
+        "item_id": "E01",
+        "source_loc": "p[1]",
+        "highlight_span_ids": [
+          "E01_H1"
+        ],
+        "original_sha256": "1df5bb8406da4db111f3ca966b77fe7102432ded8a027ac4fc5e8e045bcae1ff",
+        "guard_status": "PASS",
+        "guard_metrics": {
+          "lang": "zh",
+          "orig_len": 43,
+          "rew_len": 43,
+          "ai_tells_before": 0,
+          "ai_tells_after": 0,
+          "numbers_preserved": true,
+          "stats_preserved": true,
+          "citations_preserved": true,
+          "modality_preserved": true,
+          "directions_preserved": true
+        },
+        "blocks": [],
+        "warns": []
+      },
+      {
+        "item_id": "E02",
+        "source_loc": "p[2]",
+        "highlight_span_ids": [
+          "E02_H1"
+        ],
+        "original_sha256": "aeb51d7e63d69b64936c777a6c6ee5648529564cbe2ae58767c4a18f635b054c",
+        "guard_status": "PASS",
+        "guard_metrics": {
+          "lang": "zh",
+          "orig_len": 57,
+          "rew_len": 49,
+          "ai_tells_before": 1,
+          "ai_tells_after": 0,
+          "numbers_preserved": true,
+          "stats_preserved": true,
+          "citations_preserved": true,
+          "modality_preserved": true,
+          "directions_preserved": true
+        },
+        "blocks": [],
+        "warns": []
+      },
+      {
+        "item_id": "E03",
+        "source_loc": "p[3]",
+        "highlight_span_ids": [
+          "E03_H1"
+        ],
+        "original_sha256": "ac35fe42901baf1a514ac736160afa1092af219fcc681a4210d6b6a5ee8757f1",
+        "guard_status": "PASS",
+        "guard_metrics": {
+          "lang": "en",
+          "orig_len": 174,
+          "rew_len": 146,
+          "ai_tells_before": 1,
+          "ai_tells_after": 0,
+          "numbers_preserved": true,
+          "stats_preserved": true,
+          "citations_preserved": true,
+          "modality_preserved": true,
+          "directions_preserved": true
+        },
+        "blocks": [],
+        "warns": []
+      }
+    ]
+  },
+  "status": "COMPLETED",
+  "uncertainties": [
+    "Document contains 1 tracked revision(s); accepted view used."
+  ]
+}

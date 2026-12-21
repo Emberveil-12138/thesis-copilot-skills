@@ -1,0 +1,31 @@
+{
+  "notice": "SYNTHETIC VERIFICATION FIXTURE ONLY — NOT P01_公开开发案例.docx and NOT any C01/C02/C03 benchmark output.",
+  "case_id": "SYNTHETIC_DEMO_01",
+  "generated_by": "tests/smoke_test.py::make_test_docx (in-memory temporary .docx, deleted immediately after run)",
+  "stats": {
+    "total_blocks": 5,
+    "editable_items": 3,
+    "readonly_blocks": 2,
+    "highlight_spans": 3,
+    "comments_count": 1,
+    "readonly_comments_count": 0,
+    "revisions_count": 1
+  },
+  "editable_items_preview": [
+    {
+      "item_id": "E01",
+      "source_loc": "p[1]",
+      "original_text": "E01 本方案拟在下一阶段开展风电叶片检测验证，验收阈值待冻结（误差≤2.5 mm）。"
+    },
+    {
+      "item_id": "E02",
+      "source_loc": "p[2]",
+      "original_text": "E02 综上所述，叶面积随海拔上升而显著下降（p < 0.05），但种子质量为例外，与零模型无显著差异[1-2]。"
+    },
+    {
+      "item_id": "E03",
+      "source_loc": "p[3]",
+      "original_text": "E03 It is worth noting that this proposed illustrative example suggests that self-reported code-switching may differ from classroom interaction sequence (Smith et al., 2023)."
+    }
+  ]
+}

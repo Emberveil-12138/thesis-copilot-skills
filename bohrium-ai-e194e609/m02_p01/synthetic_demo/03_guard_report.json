@@ -1,0 +1,92 @@
+{
+  "case_id": "SYNTHETIC_DEMO_01",
+  "overall_status": "PASS",
+  "readonly_context_unchanged": true,
+  "summary": {
+    "total_items": 3,
+    "pass_items": 3,
+    "warn_items": 0,
+    "block_items": 0,
+    "global_blocks": 0,
+    "global_warns": 0
+  },
+  "global_blocks": [],
+  "global_warns": [],
+  "item_reports": [
+    {
+      "item_id": "E01",
+      "decision": "NO_EDIT_KEEP",
+      "gate_status": "PASS",
+      "blocks": [],
+      "warns": [],
+      "infos": [
+        {
+          "code": "AI_TELL_DELTA",
+          "detail": "AI-tell hits: 0 -> 0"
+        }
+      ],
+      "metrics": {
+        "lang": "zh",
+        "orig_len": 43,
+        "rew_len": 43,
+        "ai_tells_before": 0,
+        "ai_tells_after": 0,
+        "numbers_preserved": true,
+        "stats_preserved": true,
+        "citations_preserved": true,
+        "modality_preserved": true,
+        "directions_preserved": true
+      }
+    },
+    {
+      "item_id": "E02",
+      "decision": "LIGHT_SURGICAL",
+      "gate_status": "PASS",
+      "blocks": [],
+      "warns": [],
+      "infos": [
+        {
+          "code": "AI_TELL_DELTA",
+          "detail": "AI-tell hits: 1 -> 0"
+        }
+      ],
+      "metrics": {
+        "lang": "zh",
+        "orig_len": 57,
+        "rew_len": 49,
+        "ai_tells_before": 1,
+        "ai_tells_after": 0,
+        "numbers_preserved": true,
+        "stats_preserved": true,
+        "citations_preserved": true,
+        "modality_preserved": true,
+        "directions_preserved": true
+      }
+    },
+    {
+      "item_id": "E03",
+      "decision": "LIGHT_SURGICAL",
+      "gate_status": "PASS",
+      "blocks": [],
+      "warns": [],
+      "infos": [
+        {
+          "code": "AI_TELL_DELTA",
+          "detail": "AI-tell hits: 1 -> 0"
+        }
+      ],
+      "metrics": {
+        "lang": "en",
+        "orig_len": 174,
+        "rew_len": 146,
+        "ai_tells_before": 1,
+        "ai_tells_after": 0,
+        "numbers_preserved": true,
+        "stats_preserved": true,
+        "citations_preserved": true,
+        "modality_preserved": true,
+        "directions_preserved": true
+      }
+    }
+  ]
+}
