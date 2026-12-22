@@ -11,4 +11,4 @@ For every targeted segment, record closed-label diagnostics before rewriting:
   - `redundant_restatement`: Repeating the same trend/claim in two adjacent clauses without new information (COMPRESS).
   - `template_skeleton`: Mechanical 3-part parallelism or repetitive "[action], thereby [benefit]" cadence (RESTRUCTURE).
 - **`evidence_risk`**:
-  - `NONE` | `STATUS_DRIFT_RISK` | `CAUSAL_UPGRADE_RISK` | `ATTRIBUTION_SHIFT_RISK` | `MISSING_EVIDENCE`
+  - `[]` (empty array when no evidence risk exists; never emit `"NONE"` strings) | `STATUS_DRIFT_RISK` | `CAUSAL_UPGRADE_RISK` | `ATTRIBUTION_SHIFT_RISK` | `MISSING_EVIDENCE`

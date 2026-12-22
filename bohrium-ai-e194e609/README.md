@@ -38,7 +38,7 @@ python3 -B tests/adversarial_test.py
 - `scripts/`: `parse_docx.py`, `lock_extractor.py`, `fidelity_guard.py`, `write_result.py`.
 - `references/`: `rewrite_playbook.md`, `c03_english_and_c01e01_rules.md`, `academic_rewrite_guardrails.md`, `semantic_criteria.md`, `output_contract.md`.
 - `config/`: `default_config.json`, `rewrite_config.schema.json`.
-- `tests/`: `smoke_test.py` (7 end-to-end tests incl. DSH runtime pruner & manifest gate) & `adversarial_test.py` (54 regression & edge-case tests).
+- `tests/`: `smoke_test.py` (7 end-to-end tests incl. DSH runtime pruner & manifest gate) & `adversarial_test.py` (64 regression & edge-case tests).
 - `m02_p01/`: Honest local verification manifest and clearly labeled synthetic demo run (`synthetic_demo/`).
 
 ## License

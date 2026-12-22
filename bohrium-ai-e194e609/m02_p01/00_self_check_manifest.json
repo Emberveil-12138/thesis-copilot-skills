@@ -1,8 +1,8 @@
 {
-  "schema_version": "m02-self-check/v7.0",
+  "schema_version": "m02-self-check/v8.0",
   "challenge_id": "ai-e194e609",
   "skill_name": "academic-fidelity-rewrite",
-  "pack_version": "v7.0",
+  "pack_version": "v8.0",
   "environment": {
     "python_version": "3.11.2",
     "third_party_dependencies": [],
@@ -13,11 +13,11 @@
     "smoke_test_command": "python3 -B tests/smoke_test.py",
     "smoke_test_result": "7/7 PASSED",
     "adversarial_test_command": "python3 -B tests/adversarial_test.py",
-    "adversarial_test_result": "54/54 PASSED",
+    "adversarial_test_result": "64/64 PASSED",
     "synthetic_demo_dir": "m02_p01/synthetic_demo/",
     "binary_files_count": 0,
     "pycache_dirs_count": 0
   },
   "pack_file_count": 26,
-  "pack_total_bytes": 192919
+  "pack_total_bytes": 210291
 }

@@ -18,7 +18,7 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _snippet(text: str, limit: int = 90) -> str:
+def _snippet(text: str, limit: int = 240) -> str:
     flat = re.sub(r"\s+", " ", text).strip().replace("|", "/")
     return flat if len(flat) <= limit else flat[: limit - 1] + "…"
 
@@ -70,7 +70,11 @@ def build_result_payload(
         rew = d.get("rewritten_text", "")
         dec = d.get("c01e01_decision", "LIGHT_SURGICAL")
         rationale = d.get("rationale") or d.get("keep_rationale") or ""
-        risks = d.get("evidence_risks", [])
+        risks = [
+            str(rk).strip()
+            for rk in (d.get("evidence_risks") or [])
+            if str(rk).strip() and str(rk).strip().lower() not in ("none", "n/a", "na", "null", "无", "无风险", "暂无")
+        ]
 
         edited_items.append({
             "item_id": eid,
@@ -88,6 +92,7 @@ def build_result_payload(
             "item_id": eid,
             "source_loc": orig["source_loc"],
             "highlight_span_ids": [h["span_id"] for h in orig.get("highlights", [])],
+            "highlight_actions": d.get("highlight_actions") or [],
             "original_sha256": orig["original_sha256"],
             "guard_status": g["gate_status"],
             "guard_metrics": g.get("metrics", {}),
@@ -103,6 +108,11 @@ def build_result_payload(
             msg = f"[{eid}] BLOCK {b['code']}: {b['detail']}"
             uncertainties.append(msg)
             review_items.append(f"- {msg}")
+        risks = [
+            str(rk).strip()
+            for rk in (risks or [])
+            if str(rk).strip() and str(rk).strip().lower() not in ("none", "n/a", "na", "null", "无", "无风险", "暂无")
+        ]
         for rk in risks:
             msg = f"[{eid}] EVIDENCE_RISK: {rk}"
             uncertainties.append(msg)
@@ -123,10 +133,17 @@ def build_result_payload(
             f"{'PASS' if m.get('citations_preserved') else 'FAIL'} | "
             f"{mod_ok} | {ai_delta} | {item_st} | {note} |"
         )
+        hl_ids = [h.get("span_id", "") for h in (orig.get("highlights") or []) if isinstance(h, dict) and h.get("span_id")]
+        hl_acts = d.get("highlight_actions") or []
+        hl_line = ""
+        if hl_ids or hl_acts:
+            hl_summary = "; ".join(str(x) for x in hl_acts[:6]) if hl_acts else ", ".join(hl_ids)
+            hl_line = f"\n  - Highlights ({len(hl_ids)}): {_snippet(hl_summary, 200)}"
         mapping_lines.append(
             f"- **{eid}** (`{dec}`, `{item_st}`)\n"
             f"  - Original: {_snippet(orig['original_text'])}\n"
             f"  - Rewrite: {_snippet(paste_ready)}"
+            f"{hl_line}"
         )
 
     for gb in guard_report.get("global_blocks", []):
@@ -145,16 +162,28 @@ def build_result_payload(
     else:
         check_md_lines.append("- None — all items passed deterministic fidelity checks with zero warnings.")
 
-    def _is_benign_parser_note(msg: str) -> bool:
-        return "tracked revision(s); accepted view used." in msg
+    _BENIGN_STYLE_WARN_CODES = (
+        "WARN RESIDUAL_AI_TELL:",
+        "WARN SOFT_HEDGE_REMOVED:",
+        "WARN LENGTH_DELTA_EXCEEDED:",
+        "WARN CONTRAST_MARKER_REPHRASED:",
+        "WARN CITATION_CONTEXT_COMPRESSED:",
+        "WARN MODALITY_DROPPED_HEDGED_CORRELATIONAL:",
+        "WARN EXCEPTION_CONTRAST_WEAKENED:",
+    )
 
-    degrading_uncertainties = [u for u in uncertainties if not _is_benign_parser_note(u)]
+    def _is_non_degrading_note(msg: str) -> bool:
+        if "tracked revision(s); accepted view used." in msg:
+            return True
+        return any(code in msg for code in _BENIGN_STYLE_WARN_CODES)
+
+    degrading_uncertainties = [u for u in uncertainties if not _is_non_degrading_note(u)]
     overall = guard_report.get("overall_status", "BLOCK")
     if not extracted.get("editable_items") or overall == "INDETERMINATE":
         status = "INDETERMINATE"
     elif overall == "BLOCK":
         status = "ERROR"
-    elif overall == "WARN" or degrading_uncertainties:
+    elif degrading_uncertainties:
         status = "PARTIAL"
     else:
         status = "COMPLETED"

@@ -65,7 +65,7 @@ ALNUM_CODE_RE = re.compile(
     r"(?<![A-Za-z0-9_])(?:[A-Za-z]{1,4}\d{1,3}[A-Za-z]?|\d{1,2}[A-Za-z]{1,2})(?![A-Za-z0-9_])"
 )
 _ALNUM_IGNORE_RE = re.compile(
-    r"^(?:E\d{1,3}|p\d+|n\d+|\d+(?:ms|min|Hz|kHz|MHz|GHz|kW|MW|Wh|Pa|dB|mm|cm|km|mg|kg|mL|ml|ug|nM|mM|m|h|s|g|L))$"
+    r"^(?:E\d{1,3}|L[12]|p\d+|n\d+|\d+(?:ms|min|Hz|kHz|MHz|GHz|kW|MW|Wh|Pa|dB|mm|cm|km|mg|kg|mL|ml|ug|nM|mM|m|h|s|g|L))$"
 )
 
 # Epistemic / completion modality tiers (ZH patterns are regexes to avoid substring collisions like 模拟 matching 拟)
@@ -242,7 +242,7 @@ def extract_numbers_and_stats(text: str) -> dict[str, list[str]]:
     # Strip numeric citations [1-3] before extracting raw numbers so [1-3] -> [1, 2, 3] never false-blocks
     num_src = CITE_NUMERIC_RE.sub(" ", norm)
     # Also strip ^2 / ^3 from stat expressions so R^2 doesn't leak a bare "2"
-    num_src = re.sub(r"(?:[rRηχ])\^[23]", " ", num_src)
+    num_src = re.sub(r"(?:[rRηχ]|cm|mm|km|dm|m)\^[23]", " ", num_src)
     nums = []
     for m in NUM_UNIT_RE.finditer(num_src):
         raw = re.sub(r"\s+", "", m.group(0)).replace(",", "")
@@ -294,6 +294,14 @@ def extract_citations(text: str) -> dict[str, list[str]]:
     }
 
 
+_ZH_NEG_PREFIX_RE = re.compile(r"(?:尚未|仍未|并未|暂未|未曾|没有|未|尚待|待|不可|不能|难以|无法)\s*$")
+_EN_NEG_PREFIX_RE = re.compile(
+    r"(?:\bto\s+be|\bnot\s+yet|\bnot|\bnever|\bcannot\s+be|\bcan\s+not\s+be|\byet\s+to\s+be|"
+    r"\bremains?\s+to\s+be|\bneeds?\s+to\s+be|\bdoes\s+not|\bdid\s+not|\bdo\s+not|\bhas\s+not(?:\s+yet)?|\bhave\s+not(?:\s+yet)?|\bno\s+longer)(?:\s+been)?\s+$",
+    re.IGNORECASE,
+)
+
+
 def extract_modalities(text: str) -> dict[str, dict[str, list[str]]]:
     norm = normalize_text(text)
     out: dict[str, dict[str, list[str]]] = {}
@@ -309,9 +317,15 @@ def extract_modalities(text: str) -> dict[str, dict[str, list[str]]]:
         upgrades: list[str] = []
         for pat in spec["forbidden_upgrade_zh"]:
             for m in re.finditer(pat, norm):
+                prefix = norm[max(0, m.start() - 8) : m.start()]
+                if _ZH_NEG_PREFIX_RE.search(prefix):
+                    continue
                 upgrades.append(m.group(0))
         for pat in spec["forbidden_upgrade_en"]:
             for m in re.finditer(pat, norm, re.IGNORECASE):
+                prefix = norm[max(0, m.start() - 28) : m.start()]
+                if _EN_NEG_PREFIX_RE.search(prefix):
+                    continue
                 upgrades.append(m.group(0).lower())
 
         out[tier] = {

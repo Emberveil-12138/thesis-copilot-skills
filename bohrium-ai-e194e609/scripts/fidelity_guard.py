@@ -21,8 +21,9 @@ from lock_extractor import (
 PLACEHOLDER_RE = re.compile(r"\[(?:待作者补充|Author verification needed|TBD|INSERT)[^\]]*\]", re.IGNORECASE)
 
 _ZH_SPLIT_STATUS_UPGRADE_RE = re.compile(
-    r"已(?:通过.{0,8})?验证|得到.{0,4}验证|已实证|已确认|实验已?证明"
+    r"(?<!尚)(?<!仍)(?<!并)(?<!暂)(?<!未)(?:已(?:通过.{0,8})?验证|(?<!没有)得到.{0,4}验证|已实证|已确认|实验已?证明)"
 )
+_ZH_NEG_BEFORE_RE = re.compile(r"(?:尚未|仍未|并未|暂未|未曾|没有|未|尚待|待|无法|难以)\s*$")
 _DIR_WORDS_STRIP_RE = re.compile(
     r"上升|升高|增加|增大|增强|提高|正相关|高于|大于|优于|下降|降低|减少|减小|减弱|负相关|低于|小于|差于"
     r"|\b(?:increase[sd]?|increasing|higher|greater|positive\s+correlation|rose|risen|decrease[sd]?|decreasing|lower|less|negative\s+correlation|declined?|reduced?)\b",
@@ -383,10 +384,16 @@ def check_item(
                         "detail": f"Original had {o_mod['present']}; rewrite introduced forbidden stronger markers {new_strong}.",
                     })
                 if not r_mod["present"]:
-                    if tier in ("planned_pending", "constructed_example", "self_report"):
+                    _strict_hyp = {"构造示例", "constructed example", "illustrative", "hypothetical", "for illustration", "示意", "示例"}
+                    if tier == "planned_pending":
                         blocks.append({
-                            "code": f"MODALITY_DROPPED_{tier.upper()}",
+                            "code": "MODALITY_DROPPED_PLANNED_PENDING",
                             "detail": f"Original status markers {o_mod['present']} were completely removed.",
+                        })
+                    elif tier == "hypothetical_illustrative" and (set(o_mod["present"]) & _strict_hyp):
+                        blocks.append({
+                            "code": "MODALITY_DROPPED_CONSTRUCTED_EXAMPLE",
+                            "detail": f"Original constructed/illustrative markers {o_mod['present']} were completely removed.",
                         })
                     else:
                         warns.append({
@@ -447,7 +454,7 @@ def check_item(
 
         o_exc = set(orig_locks["exceptions"])
         r_exc = set(rew_locks["exceptions"])
-        strict_anchors = {"种子质量", "零模型", "null model", "self-report", "interaction sequence"}
+        strict_anchors = {"种子质量", "零模型", "null model", "self-report", "interaction sequence", "自述", "互动序列"}
         missing_strict = sorted((o_exc & strict_anchors) - r_exc)
         if missing_strict:
             blocks.append({
@@ -544,6 +551,22 @@ def check_item(
             warns.append(ew)
             existing_warn_codes.add(ew["code"])
 
+    # Lightweight stage-order preservation check (C01: 第一阶段...第二阶段 / 阶段一...阶段二 / Phase 1...Phase 2)
+    _stage_pairs = [
+        ("第一阶段", "第二阶段"), ("第二阶段", "第三阶段"),
+        ("阶段一", "阶段二"), ("阶段二", "阶段三"),
+        ("phase 1", "phase 2"), ("phase 2", "phase 3"),
+    ]
+    _ol, _rl = orig_text.lower(), rew_text.lower()
+    for _s1, _s2 in _stage_pairs:
+        _o1, _o2 = _ol.find(_s1), _ol.find(_s2)
+        _r1, _r2 = _rl.find(_s1), _rl.find(_s2)
+        if _o1 != -1 and _o2 != -1 and _o1 < _o2 and _r1 != -1 and _r2 != -1 and _r1 > _r2:
+            warns.append({
+                "code": "STAGE_ORDER_REVERSED",
+                "detail": f"Stage order '{_s1}' -> '{_s2}' appears reversed in rewrite.",
+            })
+
     gate_status = "BLOCK" if blocks else ("WARN" if warns else "PASS")
     return {
         "item_id": item_id,
@@ -566,7 +589,7 @@ def check_item(
             "stats_preserved": not (stat_diff["missing"] or stat_diff["added"]),
             "citations_preserved": not (
                 num_cite_diff["missing"] or num_cite_diff["added"] or ay_cite_diff["missing"] or ay_cite_diff["added"]
-                or any(b["code"] == "CITATION_ATTRIBUTION_SHIFT" for b in blocks)
+                or any(x["code"] == "CITATION_ATTRIBUTION_SHIFT" for x in blocks + warns)
             ),
             "modality_preserved": not any("MODALITY" in b["code"] or b["code"] == "OVERGENERALIZATION_UNIVERSAL" for b in blocks),
             "directions_preserved": not any(
@@ -715,8 +738,12 @@ def main() -> int:
         compact["truncated"] = True
         while compact["warn_summary"] and len(json.dumps(compact, ensure_ascii=False)) > 3000:
             compact["warn_summary"].pop()
-        while compact["blocking_items"] and len(json.dumps(compact, ensure_ascii=False)) > 3000:
-            compact["blocking_items"].pop()
+        omitted_ids: list[str] = []
+        while compact["blocking_items"] and len(json.dumps(compact, ensure_ascii=False)) > 2900:
+            popped = compact["blocking_items"].pop()
+            omitted_ids.append(popped["id"])
+        if omitted_ids:
+            compact["omitted_blocking_ids"] = list(reversed(omitted_ids))
         encoded = json.dumps(compact, ensure_ascii=False)
         if len(encoded) > 3000:
             encoded = json.dumps({

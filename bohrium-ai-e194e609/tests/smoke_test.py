@@ -269,9 +269,17 @@ def run_tests() -> None:
             "E07 总体而言，上述三个试验区（A1、B2、C3）的冠层覆盖度均在65%–78%之间波动，且仅在干旱年份出现小幅回落，未观察到普遍性退化。",
             "E08 综上所述，通过开展系统性分析与多源数据融合，本研究为后续开展跨区域对比提供了基础参考，具体因果机制仍有待长期观测证实（Chen et al., 2022）。",
         ]
-        for s in samples:
+        for idx_s, s in enumerate(samples):
             esc = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            paras8.append(f'<w:p><w:r><w:t>{esc}</w:t></w:r></w:p>')
+            if idx_s == 1:
+                # Add a real yellow highlight on E02 to verify highlight-first brief visibility
+                paras8.append(
+                    '<w:p><w:r><w:t>E02 </w:t></w:r>'
+                    '<w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t>值得注意的是，在很大程度上，</w:t></w:r>'
+                    '<w:r><w:t>木质密度与最大树高随降水增加均呈明显上升趋势，而种子质量例外，在零模型检验中未显著偏离随机期望（p &gt; 0.05）。</w:t></w:r></w:p>'
+                )
+            else:
+                paras8.append(f'<w:p><w:r><w:t>{esc}</w:t></w:r></w:p>')
         paras8.append('<w:p><w:r><w:t>未编号只读结论段：本段不可被修改。</w:t></w:r></w:p>')
         doc8_xml = (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -282,23 +290,26 @@ def run_tests() -> None:
             zf.writestr("word/document.xml", doc8_xml)
 
         full_json = r7 / "extracted_case.json"
-        slim_json = r7 / "extracted_slim.json"
+        brief_md = r7 / "extracted_brief.md"
         p_run = subprocess.run(
             [sys.executable, "-B", str(ROOT / "scripts" / "parse_docx.py"),
              "--docx", str(docx8), "--case-id", "DSH_8ITEM",
-             "--out", str(full_json), "--slim-out", str(slim_json)],
+             "--out", str(full_json), "--brief-out", str(brief_md)],
             capture_output=True, text=True, check=True,
         )
         assert len(p_run.stdout) <= 3000, f"parse_docx stdout > 3000 chars: {len(p_run.stdout)}"
         p_out = json.loads(p_run.stdout)
         assert p_out["item_count"] == 8, f"Expected 8 items, got {p_out['item_count']}"
+        assert p_out["highlight_spans"] >= 1, "Expected >=1 yellow highlight span"
 
-        slim_text = slim_json.read_text(encoding="utf-8")
-        assert len(slim_text) <= 6800, f"extracted_slim.json > 6800 chars ({len(slim_text)}): DSH pruner risk!"
-        pruned_slim = _dsh_prune(slim_text)
+        brief_text = brief_md.read_text(encoding="utf-8")
+        assert len(brief_text) <= 7200, f"extracted_brief.md > 7200 chars ({len(brief_text)}): DSH pruner risk!"
+        pruned_brief = _dsh_prune(brief_text)
         for idx in range(1, 9):
             eid = f"E0{idx}"
-            assert f'"{eid}"' in pruned_slim, f"{eid} lost after DSH pruning!"
+            assert f"### {eid}" in pruned_brief, f"{eid} lost after DSH pruning!"
+        assert "highlighted_targets" in pruned_brief and "值得注意的是，在很大程度上，" in pruned_brief, "Yellow highlight missing from brief!"
+        assert "locked_anchors" in pruned_brief, "locked_anchors missing from brief!"
 
         # Test fidelity_guard compact JSON stdout <= 3000 chars even under multi-BLOCK
         bad8_draft = r7 / "bad8_draft.json"
@@ -348,7 +359,7 @@ def run_tests() -> None:
     assert manifest["pack_file_count"] == len(all_files), (
         f"Manifest pack_file_count ({manifest['pack_file_count']}) != actual ({len(all_files)})"
     )
-    print(f"[PASS] Test 7: DSH 8-item slim gate ({len(slim_text)} chars, E01-E08 100% visible), <=3000-char stdout caps & manifest sync passed")
+    print(f"[PASS] Test 7: DSH 8-item highlight-first brief gate ({len(brief_text)} chars, E01-E08 + yellow highlights 100% visible), <=3000-char stdout caps & manifest sync passed")
 
 
 if __name__ == "__main__":

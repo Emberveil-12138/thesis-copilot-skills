@@ -377,6 +377,56 @@ def run_all() -> int:
        bool(r["blocks"]) and any("MODALITY_UPGRADE" in b["code"] or "MODALITY_DROPPED_PLANNED_PENDING" == b["code"] for b in r["blocks"]),
        str(r))
 
+
+    # --- v8.0 Regression Tests (dead-code fixes, negation lookbehind FPs, cm²/L1, status calibration, stage order) ---
+    r = check_item(_item("以下为构造示例，仅用于说明交互分析框架。"), _draft("以下对话用于说明交互分析框架。"), CFG)
+    ok("V8-1 ZH constructed example dropped -> BLOCK", r["gate_status"] == "BLOCK", str(r))
+
+    r = check_item(_item("The following excerpt is a constructed example illustrating turn-taking."), _draft("The following excerpt illustrates turn-taking in the seminar."), CFG)
+    ok("V8-2 EN constructed example dropped -> BLOCK", r["gate_status"] == "BLOCK", str(r))
+
+    r = check_item(_item("根据参与者自述，其在小组讨论中倾向于切换语言。"), _draft("在小组讨论中，参与者倾向于切换语言。"), CFG)
+    ok("V8-3 ZH self-report (自述) dropped -> BLOCK", r["gate_status"] == "BLOCK", str(r))
+
+    r = check_item(_item("The acceptance thresholds are pending and will be tested in phase 2."), _draft("The acceptance thresholds remain to be frozen and will be tested in phase 2."), CFG)
+    ok("V8-4 EN 'remain to be frozen' not false-BLOCK", r["gate_status"] != "BLOCK", str(r))
+
+    r = check_item(_item("This conceptual scheme is pending field validation."), _draft("This conceptual scheme has not yet been verified in the field."), CFG)
+    ok("V8-5 EN 'not yet verified' not false-BLOCK", r["gate_status"] != "BLOCK", str(r))
+
+    r = check_item(_item("该概念方案拟在下一阶段开展风场试验。"), _draft("该概念方案尚未得到验证，拟在下一阶段开展风场试验。"), CFG)
+    ok("V8-6 ZH '尚未得到验证' not false-BLOCK", r["gate_status"] != "BLOCK", str(r))
+
+    from lock_extractor import extract_numbers_and_stats as _ens
+    ns_cm2 = _ens("面积为 12.5 cm²，阈值 ≥ 90%。")
+    ok("V8-7 cm² does not leak bare '2'", "2" not in ns_cm2["numbers"], str(ns_cm2))
+
+    r = check_item(_item("Students briefly shifted to L1 to clarify technical terms."), _draft("Students briefly shifted to their first language to clarify technical terms."), CFG)
+    ok("V8-8 EN L1 -> first language not false-BLOCK", r["gate_status"] != "BLOCK", str(r))
+
+    r = check_item(_item("第一阶段完成接口联调，第二阶段开展风场试飞。"), _draft("第二阶段开展风场试飞，第一阶段完成接口联调。"), CFG)
+    ok("V8-9 C01 stage order reversal -> WARN", any(w["code"] == "STAGE_ORDER_REVERSED" for w in r["warns"]), str(r))
+
+    dummy_ext = {
+        "case_id": "V8_TEST",
+        "doc_filename": "v8.docx",
+        "doc_sha256": "0" * 64,
+        "stats": {"readonly_blocks": 1},
+        "parser_warnings": [],
+        "editable_items": [{"item_id": "E01", "source_loc": "p1", "original_text": "理论上，该方法有效。", "original_sha256": "1" * 64, "highlights": []}],
+    }
+    dummy_draft = {"items": [{"item_id": "E01", "c01e01_decision": "LIGHT_SURGICAL", "rewritten_text": "该方法有效。", "evidence_risks": ["NONE"]}]}
+    dummy_guard = {
+        "overall_status": "WARN",
+        "readonly_context_unchanged": True,
+        "readonly_verification_mode": "enforced_by_write_scope",
+        "global_blocks": [],
+        "global_warns": [],
+        "item_reports": [{"item_id": "E01", "gate_status": "WARN", "blocks": [], "warns": [{"code": "SOFT_HEDGE_REMOVED", "detail": "test"}], "metrics": {"numbers_preserved": True, "citations_preserved": True, "modality_preserved": True, "directions_preserved": True}}],
+    }
+    pl, _, _ = build_result_payload(dummy_ext, dummy_draft, dummy_guard)
+    ok("V8-10 NONE filtered & benign style WARN -> COMPLETED", pl["status"] == "COMPLETED" and pl["result"]["edited_items"][0]["evidence_risks"] == [], str(pl))
+
     print(f"ALL {passed}/{passed} ADVERSARIAL & REGRESSION TESTS PASSED!")
     return passed
 

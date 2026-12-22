@@ -612,61 +612,265 @@ def _emit_error_result_json(out_path: Path, case_id: str, error_msg: str) -> Non
 
 
 
-def build_slim_view(result: dict[str, Any]) -> dict[str, Any]:
-    """Build a compact DSH-pruner-safe (<6800 chars) view for Phase 1 LLM reading.
-    Full must_keep_tokens, original_sha256, highlights, and readonly_manifest stay in extracted_case.json.
+def _render_marked_text(orig_text: str, highlights: list[dict[str, Any]]) -> str:
+    """Insert non-destructive visual markers 【H1:...】 for Phase 1 display without mutating original_text."""
+    if not highlights:
+        return ""
+    spans: list[tuple[int, int, str]] = []
+    n = len(orig_text)
+    for i, h in enumerate(highlights, start=1):
+        s = h.get("start_char")
+        e = h.get("end_char")
+        if isinstance(s, int) and isinstance(e, int) and 0 <= s < e <= n:
+            spans.append((s, e, f"H{i}"))
+    if not spans:
+        return ""
+    # Sort and drop overlapping spans to avoid broken brackets
+    spans.sort(key=lambda x: (x[0], -x[1]))
+    clean: list[tuple[int, int, str]] = []
+    last_e = -1
+    for s, e, tag in spans:
+        if s >= last_e:
+            clean.append((s, e, tag))
+            last_e = e
+    out = orig_text
+    for s, e, tag in reversed(clean):
+        out = out[:s] + f"【{tag}:" + out[s:e] + "】" + out[e:]
+    return out
+
+
+def _compact_locked_anchors(locks: dict[str, Any]) -> list[str]:
+    """Render concise, high-signal locked anchors so Phase 1 sees redlines before drafting."""
+    lines: list[str] = []
+    ns = locks.get("numbers_and_stats") or {}
+    nums = (ns.get("numbers") or []) + (ns.get("zh_numerals") or []) + (ns.get("alnum_codes") or [])
+    stats = ns.get("stats") or []
+    if nums or stats:
+        parts = []
+        if nums:
+            parts.append("nums=" + ", ".join(nums[:16]))
+        if stats:
+            parts.append("stats=" + ", ".join(stats[:10]))
+        lines.append("  - Data/Symbols: " + " | ".join(parts))
+
+    cites = locks.get("citations") or {}
+    c_all = [f"[{x}]" for x in (cites.get("numeric_expanded") or [])] + (cites.get("author_year") or [])
+    if c_all:
+        lines.append("  - Citations (keep bound to claim): " + ", ".join(c_all[:12]))
+
+    mods = locks.get("modalities") or {}
+    mod_parts = []
+    for tier in ("planned_pending", "hypothetical_illustrative", "hedged_correlational"):
+        pres = (mods.get(tier) or {}).get("present") or []
+        if pres:
+            mod_parts.append(f"{tier}={pres[:6]}")
+    if mod_parts:
+        lines.append("  - Status/Modality (do NOT upgrade): " + "; ".join(mod_parts))
+
+    dirs = locks.get("directions") or {}
+    dir_parts = [f"{k}={v[:5]}" for k in ("INC", "DEC", "NULL") if (v := dirs.get(k))]
+    excs = locks.get("exceptions") or []
+    if dir_parts or excs:
+        dp = " | ".join(dir_parts)
+        ep = (" | exceptions=" + ", ".join(excs[:8])) if excs else ""
+        lines.append(f"  - Directions/Exceptions: {dp}{ep}".strip())
+
+    scope = locks.get("scope") or {}
+    if scope.get("bounded"):
+        lines.append("  - Bounded scope (no universal extrapolation): " + ", ".join(scope["bounded"][:6]))
+    return lines
+
+
+def _render_item_md(it: dict[str, Any], *, include_marked: bool = True, ctx_len: int = 85) -> str:
+    eid = it.get("item_id", "")
+    orig = it.get("original_text", "")
+    hls = it.get("highlights") or []
+    comments = it.get("comments") or []
+    tnotes = it.get("table_notes") or []
+    locks = it.get("must_keep_tokens") or {}
+    tells = locks.get("ai_tells") or []
+    tell_hints = []
+    seen_t: set[str] = set()
+    for t in tells:
+        if isinstance(t, dict):
+            rule = t.get("rule") or t.get("type") or ""
+            match = t.get("match") or ""
+            tok = f"{rule}:{match}" if match else rule
+            if tok and tok not in seen_t:
+                seen_t.add(tok)
+                tell_hints.append(tok)
+
+    header_bits = [f"{len(hls)} yellow highlight(s)"]
+    if comments or tnotes:
+        header_bits.append(f"{len(comments) + len(tnotes)} editor note(s)")
+    if tell_hints:
+        header_bits.append(f"regex hints={len(tell_hints)}")
+    lines = [f"### {eid} ({' | '.join(header_bits)})"]
+    lines.append(f"- **original_text**: {orig}")
+
+    if hls:
+        lines.append("- **highlighted_targets (PRIORITY — resolve every yellow span cleanly)**:")
+        for i, h in enumerate(hls, start=1):
+            sid = h.get("span_id") or f"{eid}_H{i}"
+            htxt = (h.get("text") or "").strip()
+            lines.append(f"  - `{sid}`: 「{htxt}」")
+        if include_marked:
+            marked = _render_marked_text(orig, hls)
+            if marked:
+                lines.append(f"- **marked_preview (visual only)**: {marked}")
+    else:
+        lines.append("- **highlighted_targets**: None (evaluate editor notes + semantic/structural issues)")
+
+    if comments or tnotes:
+        lines.append("- **editor_notes**:")
+        for c in comments:
+            lines.append(f"  - [Comment] {c}")
+        for tn in tnotes:
+            lines.append(f"  - [TableNote] {tn}")
+
+    anchors = _compact_locked_anchors(locks)
+    if anchors:
+        lines.append("- **locked_anchors (MUST preserve)**:")
+        lines.extend(anchors)
+
+    if tell_hints:
+        lines.append("- **regex_ai_hints (advisory only, NOT a gate)**: " + ", ".join(tell_hints[:8]))
+
+    cw = it.get("context_window") or {}
+    prev_t = (cw.get("prev_tail") or cw.get("prev_readonly") or "").strip()
+    next_h = (cw.get("next_head") or cw.get("next_readonly") or "").strip()
+    if prev_t or next_h:
+        p_snip = prev_t[-ctx_len:] if len(prev_t) > ctx_len else prev_t
+        n_snip = next_h[:ctx_len] if len(next_h) > ctx_len else next_h
+        ctx_parts = []
+        if p_snip:
+            ctx_parts.append(f"prev=「…{p_snip}」")
+        if n_snip:
+            ctx_parts.append(f"next=「{n_snip}…」")
+        lines.append("- **context**: " + " | ".join(ctx_parts))
+
+    return "\n".join(lines) + "\n"
+
+
+def write_brief_views(
+    result: dict[str, Any],
+    brief_p: Path,
+    *,
+    max_single_chars: int = 7200,
+    max_part_chars: int = 6800,
+) -> dict[str, Any]:
+    """Write DSH-safe (<7200 chars), highlight-first Markdown brief (+ untruncated task_rules.md).
+    Never drops original_text, highlighted_targets, editor_notes, or case_specific_instruction.
     """
     instr_raw = result.get("instructions") or {}
-    instr: dict[str, Any] = {}
-    for k in ("case_instruction", "case_specific_instruction", "difficulty"):
+    common_task = (instr_raw.get("common_task_text") or "").strip()
+    common_out = (instr_raw.get("common_output_text") or "").strip()
+    task_rules_p = brief_p.parent / "task_rules.md"
+    rules_md_parts = [f"# Full Common Task & Output Rules ({result.get('case_id', '')})\n"]
+    if common_task:
+        rules_md_parts.append("## Common Task Instruction\n" + common_task + "\n")
+    if common_out:
+        rules_md_parts.append("## Common Output Requirements\n" + common_out + "\n")
+    rules_md = "\n".join(rules_md_parts)
+    task_rules_p.parent.mkdir(parents=True, exist_ok=True)
+    task_rules_p.write_text(rules_md, encoding="utf-8")
+
+    # Header (always complete, never truncated)
+    hdr_lines = [
+        f"# Case Brief: {result.get('case_id', '')} (lang={result.get('lang', 'auto')}, items={len(result.get('editable_items') or [])}, highlights={(result.get('stats') or {}).get('highlight_spans', 0)}, readonly={(result.get('stats') or {}).get('readonly_blocks', 0)})",
+        "",
+        "## Case Instructions (Complete)",
+    ]
+    for k in ("difficulty", "case_instruction", "case_specific_instruction"):
         v = (instr_raw.get(k) or "").strip()
         if v:
-            instr[k] = v
-    for k in ("common_task_text", "common_output_text"):
-        v = (instr_raw.get(k) or "").strip()
-        if v:
-            instr[k] = v if len(v) <= 360 else (v[:357] + "...")
+            hdr_lines.append(f"- **{k}**: {v}")
+
+    if common_task or common_out:
+        combined_len = len(common_task) + len(common_out)
+        if combined_len <= 1600:
+            if common_task:
+                hdr_lines.append(f"- **common_task_text**: {common_task}")
+            if common_out:
+                hdr_lines.append(f"- **common_output_text**: {common_out}")
+        else:
+            hdr_lines.append(
+                f"- **common_rules**: Full untruncated common instructions saved to `{task_rules_p}` ({len(rules_md)} chars — read if needed)."
+            )
 
     raw_warns = result.get("parser_warnings") or []
-    warns = [w if len(w) <= 160 else (w[:157] + "...") for w in raw_warns[:6]]
+    if raw_warns:
+        hdr_lines.append("")
+        hdr_lines.append("## Parser Warnings")
+        for w in raw_warns[:8]:
+            hdr_lines.append(f"- {w}")
+    hdr_lines.append("")
+    hdr_lines.append("## Editable Segments")
+    header_md = "\n".join(hdr_lines) + "\n\n"
 
-    slim_items = []
-    for it in result.get("editable_items") or []:
-        tells = (it.get("must_keep_tokens") or {}).get("ai_tells") or []
-        tell_types = sorted({t.get("type", "") for t in tells if isinstance(t, dict) and t.get("type")})
-        entry: dict[str, Any] = {
-            "item_id": it.get("item_id", ""),
-            "original_text": it.get("original_text", ""),
+    items = result.get("editable_items") or []
+    # L0: full view with marked_preview + 85-char context
+    item_blocks_l0 = [_render_item_md(it, include_marked=True, ctx_len=85) for it in items]
+    full_l0 = header_md + "\n".join(item_blocks_l0)
+    if len(full_l0) <= max_single_chars:
+        brief_p.write_text(full_l0, encoding="utf-8")
+        return {
+            "brief_path": str(brief_p),
+            "brief_chars": len(full_l0),
+            "brief_level": "L0_full",
+            "brief_parts": [str(brief_p)],
+            "task_rules_path": str(task_rules_p),
+            "task_rules_chars": len(rules_md),
         }
-        if it.get("comments"):
-            entry["comments"] = it["comments"]
-        if it.get("table_notes"):
-            entry["table_notes"] = it["table_notes"]
-        cw = it.get("context_window") or {}
-        if cw:
-            cw_slim = {}
-            for ck in ("prev_readonly", "next_readonly"):
-                cv = (cw.get(ck) or "").strip()
-                if cv:
-                    cw_slim[ck] = cv if len(cv) <= 120 else (cv[:117] + "...")
-            if cw_slim:
-                entry["context_window"] = cw_slim
-        entry["ai_tells_summary"] = {"count": len(tells), "types": tell_types[:8]}
-        slim_items.append(entry)
 
-    slim: dict[str, Any] = {
-        "case_id": result.get("case_id", ""),
-        "lang": result.get("lang", "auto"),
-        "item_count": len(slim_items),
-        "readonly_blocks_count": (result.get("stats") or {}).get("readonly_blocks", 0),
-        "instructions": instr,
-        "editable_items": slim_items,
+    # L1: drop redundant marked_preview (KEEP 100% original_text + highlighted_targets + locked_anchors + editor_notes), trim context to 50 chars
+    item_blocks_l1 = [_render_item_md(it, include_marked=False, ctx_len=50) for it in items]
+    full_l1 = header_md + "\n".join(item_blocks_l1)
+    if len(full_l1) <= max_single_chars:
+        brief_p.write_text(full_l1, encoding="utf-8")
+        return {
+            "brief_path": str(brief_p),
+            "brief_chars": len(full_l1),
+            "brief_level": "L1_compact",
+            "brief_parts": [str(brief_p)],
+            "task_rules_path": str(task_rules_p),
+            "task_rules_chars": len(rules_md),
+        }
+
+    # L2: split cleanly on E0X item boundaries into brief_part1.md, brief_part2.md, ... (each <= max_part_chars)
+    parts: list[str] = []
+    cur = header_md
+    part_idx = 1
+    for blk in item_blocks_l1:
+        if len(cur) + len(blk) + 2 > max_part_chars and cur.strip() != header_md.strip():
+            pp = brief_p.parent / f"brief_part{part_idx}.md"
+            pp.write_text(cur, encoding="utf-8")
+            parts.append(str(pp))
+            part_idx += 1
+            cur = f"# Case Brief (Part {part_idx}): {result.get('case_id', '')}\n\n" + blk + "\n"
+        else:
+            cur += blk + "\n"
+    if cur.strip():
+        pp = brief_p.parent / f"brief_part{part_idx}.md"
+        pp.write_text(cur, encoding="utf-8")
+        parts.append(str(pp))
+
+    index_md = (
+        header_md
+        + f"NOTE: Full brief exceeds {max_single_chars} chars ({len(full_l1)} chars). "
+        + "Read EVERY part below in order (never skip any E0X):\n"
+        + "\n".join(f"- `{p}`" for p in parts)
+        + "\n"
+    )
+    brief_p.write_text(index_md, encoding="utf-8")
+    return {
+        "brief_path": str(brief_p),
+        "brief_chars": len(index_md),
+        "brief_level": "L2_chunked",
+        "brief_parts": parts,
+        "task_rules_path": str(task_rules_p),
+        "task_rules_chars": len(rules_md),
     }
-    if warns:
-        slim["parser_warnings"] = warns
-    if len(raw_warns) > len(warns):
-        slim["truncated_warnings_count"] = len(raw_warns) - len(warns)
-    return slim
 
 
 def emit_compact_stdout(payload: dict[str, Any], max_chars: int = 3000) -> str:
@@ -689,18 +893,19 @@ def emit_compact_stdout(payload: dict[str, Any], max_chars: int = 3000) -> str:
         "case_id": payload.get("case_id", ""),
         "status": payload.get("status", payload.get("overall_status", "OK")),
         "truncated": True,
-        "read_path": payload.get("slim_path") or payload.get("full_report_path") or payload.get("out_json", ""),
+        "read_path": payload.get("brief_path") or payload.get("full_report_path") or payload.get("out_json", ""),
     }
     return json.dumps(fallback, ensure_ascii=False)
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Parse targeted .docx manuscript into extracted_case.json")
+    ap = argparse.ArgumentParser(description="Parse targeted .docx manuscript into extracted_case.json + extracted_brief.md")
     ap.add_argument("--docx", default="", help="Path to source .docx file (optional if --input-json provides material.path)")
     ap.add_argument("--input-json", default="", help="Path to official case input.json")
     ap.add_argument("--case-id", default="", help="Optional override for case_id")
     ap.add_argument("--out", required=True, help="Output path for extracted_case.json")
-    ap.add_argument("--slim-out", default="", help="Optional output path for DSH-safe extracted_slim.json (defaults to sibling extracted_slim.json)")
+    ap.add_argument("--brief-out", default="", help="Output path for highlight-first DSH-safe extracted_brief.md (defaults to sibling extracted_brief.md)")
+    ap.add_argument("--slim-out", default="", help="Deprecated alias for --brief-out (kept for backward compatibility)")
     ap.add_argument("--emit-error-result", default="", help="Optional result.json path to write structured ERROR payload if parsing fails")
     args = ap.parse_args()
 
@@ -752,16 +957,9 @@ def main() -> int:
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    slim_p = Path(args.slim_out) if args.slim_out else (out_p.parent / "extracted_slim.json")
-    slim_view = build_slim_view(result)
-    slim_text = json.dumps(slim_view, ensure_ascii=False, separators=(",", ":")) + "\n"
-    if len(slim_text) > 7500:
-        for it in slim_view.get("editable_items", []):
-            it.pop("context_window", None)
-        slim_view["context_window_omitted_for_budget"] = True
-        slim_text = json.dumps(slim_view, ensure_ascii=False, separators=(",", ":")) + "\n"
-    slim_p.parent.mkdir(parents=True, exist_ok=True)
-    slim_p.write_text(slim_text, encoding="utf-8")
+    brief_arg = args.brief_out or args.slim_out
+    brief_p = Path(brief_arg) if brief_arg else (out_p.parent / "extracted_brief.md")
+    brief_meta = write_brief_views(result, brief_p)
 
     stdout_payload = {
         "status": "OK",
@@ -772,16 +970,20 @@ def main() -> int:
         "readonly_blocks": result["stats"]["readonly_blocks"],
         "parser_warnings_count": len(result["parser_warnings"]),
         "full_path": str(out_p),
-        "slim_path": str(slim_p),
-        "slim_chars": len(slim_text),
+        "brief_path": brief_meta["brief_path"],
+        "brief_level": brief_meta["brief_level"],
+        "brief_chars": brief_meta["brief_chars"],
+        "brief_parts": brief_meta["brief_parts"],
+        "task_rules_path": brief_meta["task_rules_path"],
         "items_preview": [
             {
                 "id": it["item_id"],
                 "chars": len(it["original_text"]),
-                "tells": it["ai_tells_summary"]["count"],
+                "hl": len(it.get("highlights") or []),
                 "notes": bool(it.get("comments") or it.get("table_notes")),
+                "tells": len((it.get("must_keep_tokens") or {}).get("ai_tells") or []),
             }
-            for it in slim_view["editable_items"]
+            for it in result["editable_items"]
         ],
     }
     print(emit_compact_stdout(stdout_payload, max_chars=3000))
