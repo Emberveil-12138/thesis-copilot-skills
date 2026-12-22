@@ -1,8 +1,8 @@
 {
-  "schema_version": "m02-self-check/v5",
+  "schema_version": "m02-self-check/v7.0",
   "challenge_id": "ai-e194e609",
   "skill_name": "academic-fidelity-rewrite",
-  "pack_version": "v5",
+  "pack_version": "v7.0",
   "environment": {
     "python_version": "3.11.2",
     "third_party_dependencies": [],
@@ -11,13 +11,13 @@
   "public_dataset_note": "Official CLI dataset paper2arm-task-ai-e194e609-34be03f4 v1 contains C01/C02/C03 input.json and common/ docs, without P01_公开开发案例.docx. No unexecuted P01 outputs or benchmark scores are claimed.",
   "verified_local_checks": {
     "smoke_test_command": "python3 -B tests/smoke_test.py",
-    "smoke_test_result": "6/6 PASSED",
+    "smoke_test_result": "7/7 PASSED",
     "adversarial_test_command": "python3 -B tests/adversarial_test.py",
-    "adversarial_test_result": "52/52 PASSED",
+    "adversarial_test_result": "54/54 PASSED",
     "synthetic_demo_dir": "m02_p01/synthetic_demo/",
     "binary_files_count": 0,
     "pycache_dirs_count": 0
   },
-  "pack_file_count": 25,
-  "pack_total_bytes": 173793
+  "pack_file_count": 26,
+  "pack_total_bytes": 192919
 }

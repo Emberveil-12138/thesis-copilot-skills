@@ -171,6 +171,7 @@ def build_result_payload(
             "doc_sha256": extracted.get("doc_sha256", ""),
             "readonly_blocks_count": extracted["stats"]["readonly_blocks"],
             "readonly_context_unchanged": guard_report.get("readonly_context_unchanged", True),
+            "readonly_verification_mode": guard_report.get("readonly_verification_mode", "enforced_by_write_scope"),
             "item_evidence": evidence_records,
         },
         "status": status,
@@ -222,7 +223,16 @@ def main() -> int:
         (od / "replacement_draft.md").write_text(repl_md, encoding="utf-8")
         (od / "fidelity_checklist.md").write_text(check_md, encoding="utf-8")
 
-    print(f"Wrote {out_json} (status={payload['status']}, sha256={sha256_file(out_json)[:12]})")
+    out_summary = {
+        "status": payload["status"],
+        "case_id": payload["case_id"],
+        "item_count": len(payload["result"]["edited_items"]),
+        "uncertainties_count": len(payload["uncertainties"]),
+        "readonly_verification_mode": payload["evidence"]["readonly_verification_mode"],
+        "out_json": str(out_json),
+        "sha256_12": sha256_file(out_json)[:12],
+    }
+    print(json.dumps(out_summary, ensure_ascii=False))
     return 0 if payload["status"] != "ERROR" else 2
 
 

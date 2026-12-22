@@ -36,9 +36,9 @@ python3 -B tests/adversarial_test.py
 - `SKILL.md`: Agent execution protocol, redlines, and S4 runtime/reproducibility spec.
 - `SUBMISSION.md`: Challenge submission brief, out-of-scope boundaries, reuse guide, and known limitations.
 - `scripts/`: `parse_docx.py`, `lock_extractor.py`, `fidelity_guard.py`, `write_result.py`.
-- `references/`: `academic_rewrite_guardrails.md`, `semantic_criteria.md`, `c03_english_and_c01e01_rules.md`, `output_contract.md`.
+- `references/`: `rewrite_playbook.md`, `c03_english_and_c01e01_rules.md`, `academic_rewrite_guardrails.md`, `semantic_criteria.md`, `output_contract.md`.
 - `config/`: `default_config.json`, `rewrite_config.schema.json`.
-- `tests/`: `smoke_test.py` (6 end-to-end tests) & `adversarial_test.py` (52 regression & edge-case tests).
+- `tests/`: `smoke_test.py` (7 end-to-end tests incl. DSH runtime pruner & manifest gate) & `adversarial_test.py` (54 regression & edge-case tests).
 - `m02_p01/`: Honest local verification manifest and clearly labeled synthetic demo run (`synthetic_demo/`).
 
 ## License

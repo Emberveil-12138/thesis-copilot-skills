@@ -608,8 +608,10 @@ def run_guard(
     # Verify read-only manifest if draft includes readonly_echo
     check_readonly = config.get("locked_ranges", {}).get("unnumbered_paragraphs_readonly", True)
     readonly_verified = True
-    if check_readonly and "readonly_echo" in draft:
-        echo_map = {r["block_id"]: r["text"] for r in draft["readonly_echo"]}
+    if not check_readonly:
+        readonly_mode = "disabled_by_config"
+    elif "readonly_echo" in draft and isinstance(draft["readonly_echo"], list):
+        echo_map = {r["block_id"]: r["text"] for r in draft["readonly_echo"] if isinstance(r, dict) and "block_id" in r and "text" in r}
         missing_ro = []
         for ro in extracted.get("readonly_manifest", []):
             bid = ro["block_id"]
@@ -621,11 +623,18 @@ def run_guard(
                     "code": "READONLY_PARAGRAPH_MODIFIED",
                     "detail": f"Read-only block {bid} ({ro['source_loc']}) hash mismatch!",
                 })
-        if missing_ro:
+        if not readonly_verified:
+            readonly_mode = "echo_hash_mismatch"
+        elif missing_ro:
+            readonly_mode = "echo_hash_partial"
             global_warns.append({
                 "code": "READONLY_ECHO_INCOMPLETE",
                 "detail": f"readonly_echo omitted {len(missing_ro)} block_id(s): {missing_ro[:10]}",
             })
+        else:
+            readonly_mode = "echo_hash_verified"
+    else:
+        readonly_mode = "enforced_by_write_scope"
 
     case_spec_instr = (extracted.get("instructions") or {}).get("case_specific_instruction", "")
     item_reports = []
@@ -642,6 +651,7 @@ def run_guard(
         "case_id": extracted["case_id"],
         "overall_status": overall,
         "readonly_context_unchanged": readonly_verified,
+        "readonly_verification_mode": readonly_mode,
         "summary": {
             "total_items": len(expected_ids),
             "pass_items": sum(1 for r in item_reports if r["gate_status"] == "PASS"),
@@ -672,10 +682,51 @@ def main() -> int:
     out_p = Path(args.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(
-        f"Guard [{report['case_id']}]: {report['overall_status']} "
-        f"(PASS={report['summary']['pass_items']}, WARN={report['summary']['warn_items']}, BLOCK={report['summary']['block_items']})"
-    )
+    blocking_items = []
+    for ir in report["item_reports"]:
+        if ir["gate_status"] == "BLOCK":
+            blocking_items.append({
+                "id": ir["item_id"],
+                "blocks": [
+                    {"code": b["code"], "detail": (b.get("detail") or "")[:120]}
+                    for b in ir.get("blocks", [])[:4]
+                ],
+            })
+    warn_by_code: dict[str, list[str]] = {}
+    for gw in report["global_warns"]:
+        warn_by_code.setdefault(gw["code"], []).append("GLOBAL")
+    for ir in report["item_reports"]:
+        for w in ir.get("warns", []):
+            warn_by_code.setdefault(w["code"], []).append(ir["item_id"])
+    warn_summary = [{"code": c, "count": len(ids), "items": ids[:6]} for c, ids in sorted(warn_by_code.items())]
+
+    compact = {
+        "case_id": report["case_id"],
+        "overall_status": report["overall_status"],
+        "readonly_verification_mode": report["readonly_verification_mode"],
+        "summary": report["summary"],
+        "global_blocks": [{"code": b["code"], "detail": (b.get("detail") or "")[:120]} for b in report["global_blocks"][:5]],
+        "blocking_items": blocking_items,
+        "warn_summary": warn_summary,
+        "full_report_path": str(out_p),
+    }
+    encoded = json.dumps(compact, ensure_ascii=False)
+    if len(encoded) > 3000:
+        compact["truncated"] = True
+        while compact["warn_summary"] and len(json.dumps(compact, ensure_ascii=False)) > 3000:
+            compact["warn_summary"].pop()
+        while compact["blocking_items"] and len(json.dumps(compact, ensure_ascii=False)) > 3000:
+            compact["blocking_items"].pop()
+        encoded = json.dumps(compact, ensure_ascii=False)
+        if len(encoded) > 3000:
+            encoded = json.dumps({
+                "case_id": report["case_id"],
+                "overall_status": report["overall_status"],
+                "summary": report["summary"],
+                "truncated": True,
+                "full_report_path": str(out_p),
+            }, ensure_ascii=False)
+    print(encoded)
     return 0 if report["overall_status"] != "BLOCK" else 2
 
 

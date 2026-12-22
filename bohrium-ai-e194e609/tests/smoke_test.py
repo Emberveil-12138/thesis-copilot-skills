@@ -248,7 +248,109 @@ def run_tests() -> None:
         assert data["stats"]["editable_items"] == 3
         print("[PASS] Test 6: Official input.json relative material.path, SHA-256 verification, common/ docs & case_specific_instruction passed")
 
+    # 7. DSH compaction-tool-result-pruner runtime gate (8-item .docx) & manifest sync check
+    def _dsh_prune(s: str) -> str:
+        if len(s) <= 8192:
+            return s
+        return s[:4096] + "\n\n[... tool result middle pruned ...]\n\n" + s[-1024:]
+
+    with tempfile.TemporaryDirectory() as td7:
+        r7 = Path(td7)
+        docx8 = r7 / "eight_items.docx"
+        # Build a realistic 8-item E01..E08 bilingual .docx with numbers, stats, citations, exceptions
+        paras8 = []
+        samples = [
+            "E01 本概念方案拟采用3D激光雷达与红外热成像融合技术，目标裂纹检出率≥90%，相关指标尚待冻结与验证（Zhang et al., 2019）。",
+            "E02 值得注意的是，在很大程度上，木质密度与最大树高随降水增加均呈明显上升趋势，而种子质量例外，在零模型检验中未显著偏离随机期望（p > 0.05）。",
+            "E03 不仅如此，模型T3在风速超过12 m/s条件下的信噪比下降了8.5%，但该阈值仍为本阶段暂定目标值，拟在后续试飞中验证。",
+            "E04 一方面，土壤有机碳含量随海拔升高显著增加（R² = 0.68, p < 0.01）；另一方面，全氮含量在3000 m以上趋于平稳（Li et al., 2021）。",
+            "E05 Furthermore, it is important to note that the instructor's use of \"对，然后呢\" helps maintain interactional flow, highlighting the pivotal role of translanguaging (Li, 2018; Lin, 2015).",
+            "E06 Not only do participants report feeling more confident in Mandarin, but this constructed example also illustrates a plausible bilingual sequence in this seminar context (Wang, 2020).",
+            "E07 总体而言，上述三个试验区（A1、B2、C3）的冠层覆盖度均在65%–78%之间波动，且仅在干旱年份出现小幅回落，未观察到普遍性退化。",
+            "E08 综上所述，通过开展系统性分析与多源数据融合，本研究为后续开展跨区域对比提供了基础参考，具体因果机制仍有待长期观测证实（Chen et al., 2022）。",
+        ]
+        for s in samples:
+            esc = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            paras8.append(f'<w:p><w:r><w:t>{esc}</w:t></w:r></w:p>')
+        paras8.append('<w:p><w:r><w:t>未编号只读结论段：本段不可被修改。</w:t></w:r></w:p>')
+        doc8_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            '<w:body>' + "".join(paras8) + '</w:body></w:document>'
+        )
+        with zipfile.ZipFile(docx8, "w") as zf:
+            zf.writestr("word/document.xml", doc8_xml)
+
+        full_json = r7 / "extracted_case.json"
+        slim_json = r7 / "extracted_slim.json"
+        p_run = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "scripts" / "parse_docx.py"),
+             "--docx", str(docx8), "--case-id", "DSH_8ITEM",
+             "--out", str(full_json), "--slim-out", str(slim_json)],
+            capture_output=True, text=True, check=True,
+        )
+        assert len(p_run.stdout) <= 3000, f"parse_docx stdout > 3000 chars: {len(p_run.stdout)}"
+        p_out = json.loads(p_run.stdout)
+        assert p_out["item_count"] == 8, f"Expected 8 items, got {p_out['item_count']}"
+
+        slim_text = slim_json.read_text(encoding="utf-8")
+        assert len(slim_text) <= 6800, f"extracted_slim.json > 6800 chars ({len(slim_text)}): DSH pruner risk!"
+        pruned_slim = _dsh_prune(slim_text)
+        for idx in range(1, 9):
+            eid = f"E0{idx}"
+            assert f'"{eid}"' in pruned_slim, f"{eid} lost after DSH pruning!"
+
+        # Test fidelity_guard compact JSON stdout <= 3000 chars even under multi-BLOCK
+        bad8_draft = r7 / "bad8_draft.json"
+        bad8_draft.write_text(
+            json.dumps({
+                "items": [
+                    {
+                        "item_id": f"E0{i}",
+                        "c01e01_decision": "RESTRUCTURE",
+                        "rewritten_text": "已验证该方案普遍成立并导致所有指标大幅提升。",
+                    }
+                    for i in range(1, 9)
+                ]
+            }, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        rep8 = r7 / "guard_report8.json"
+        g_run = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "scripts" / "fidelity_guard.py"),
+             "--extracted", str(full_json), "--draft", str(bad8_draft),
+             "--config", str(ROOT / "config" / "default_config.json"),
+             "--out", str(rep8)],
+            capture_output=True, text=True,
+        )
+        assert g_run.returncode == 2, f"Expected BLOCK exit 2, got {g_run.returncode}"
+        assert len(g_run.stdout) <= 3000, f"fidelity_guard stdout > 3000 chars: {len(g_run.stdout)}"
+        g_out = json.loads(g_run.stdout)
+        assert g_out["overall_status"] == "BLOCK"
+        assert g_out["readonly_verification_mode"] == "enforced_by_write_scope"
+
+        # Test write_result compact JSON stdout <= 1500 chars
+        res8 = r7 / "result8.json"
+        w_run = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "scripts" / "write_result.py"),
+             "--extracted", str(full_json), "--final-draft", str(bad8_draft),
+             "--guard-report", str(rep8), "--out-json", str(res8)],
+            capture_output=True, text=True,
+        )
+        assert w_run.returncode == 2, f"Expected ERROR exit 2 on BLOCK, got {w_run.returncode}"
+        assert len(w_run.stdout) <= 1500, f"write_result stdout > 1500 chars: {len(w_run.stdout)}"
+        w_out = json.loads(w_run.stdout)
+        assert w_out["status"] == "ERROR"
+        assert w_out["readonly_verification_mode"] == "enforced_by_write_scope"
+
+    # Verify manifest file count matches live pack
+    manifest = json.loads((ROOT / "m02_p01" / "00_self_check_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["pack_file_count"] == len(all_files), (
+        f"Manifest pack_file_count ({manifest['pack_file_count']}) != actual ({len(all_files)})"
+    )
+    print(f"[PASS] Test 7: DSH 8-item slim gate ({len(slim_text)} chars, E01-E08 100% visible), <=3000-char stdout caps & manifest sync passed")
+
 
 if __name__ == "__main__":
     run_tests()
-    print("ALL 6 SMOKE TESTS PASSED!")
+    print("ALL 7 SMOKE TESTS PASSED!")

@@ -611,12 +611,96 @@ def _emit_error_result_json(out_path: Path, case_id: str, error_msg: str) -> Non
     os.replace(tmp, out_path)
 
 
+
+def build_slim_view(result: dict[str, Any]) -> dict[str, Any]:
+    """Build a compact DSH-pruner-safe (<6800 chars) view for Phase 1 LLM reading.
+    Full must_keep_tokens, original_sha256, highlights, and readonly_manifest stay in extracted_case.json.
+    """
+    instr_raw = result.get("instructions") or {}
+    instr: dict[str, Any] = {}
+    for k in ("case_instruction", "case_specific_instruction", "difficulty"):
+        v = (instr_raw.get(k) or "").strip()
+        if v:
+            instr[k] = v
+    for k in ("common_task_text", "common_output_text"):
+        v = (instr_raw.get(k) or "").strip()
+        if v:
+            instr[k] = v if len(v) <= 360 else (v[:357] + "...")
+
+    raw_warns = result.get("parser_warnings") or []
+    warns = [w if len(w) <= 160 else (w[:157] + "...") for w in raw_warns[:6]]
+
+    slim_items = []
+    for it in result.get("editable_items") or []:
+        tells = (it.get("must_keep_tokens") or {}).get("ai_tells") or []
+        tell_types = sorted({t.get("type", "") for t in tells if isinstance(t, dict) and t.get("type")})
+        entry: dict[str, Any] = {
+            "item_id": it.get("item_id", ""),
+            "original_text": it.get("original_text", ""),
+        }
+        if it.get("comments"):
+            entry["comments"] = it["comments"]
+        if it.get("table_notes"):
+            entry["table_notes"] = it["table_notes"]
+        cw = it.get("context_window") or {}
+        if cw:
+            cw_slim = {}
+            for ck in ("prev_readonly", "next_readonly"):
+                cv = (cw.get(ck) or "").strip()
+                if cv:
+                    cw_slim[ck] = cv if len(cv) <= 120 else (cv[:117] + "...")
+            if cw_slim:
+                entry["context_window"] = cw_slim
+        entry["ai_tells_summary"] = {"count": len(tells), "types": tell_types[:8]}
+        slim_items.append(entry)
+
+    slim: dict[str, Any] = {
+        "case_id": result.get("case_id", ""),
+        "lang": result.get("lang", "auto"),
+        "item_count": len(slim_items),
+        "readonly_blocks_count": (result.get("stats") or {}).get("readonly_blocks", 0),
+        "instructions": instr,
+        "editable_items": slim_items,
+    }
+    if warns:
+        slim["parser_warnings"] = warns
+    if len(raw_warns) > len(warns):
+        slim["truncated_warnings_count"] = len(raw_warns) - len(warns)
+    return slim
+
+
+def emit_compact_stdout(payload: dict[str, Any], max_chars: int = 3000) -> str:
+    """Serialize payload as valid JSON guaranteed <= max_chars without slicing mid-string."""
+    encoded = json.dumps(payload, ensure_ascii=False)
+    if len(encoded) <= max_chars:
+        return encoded
+    trimmed = dict(payload)
+    trimmed["truncated"] = True
+    for list_key in ("items_preview", "blocking_items", "warn_summary", "parser_warnings"):
+        if list_key in trimmed and isinstance(trimmed[list_key], list):
+            arr = list(trimmed[list_key])
+            while arr and len(json.dumps(trimmed, ensure_ascii=False)) > max_chars:
+                arr.pop()
+                trimmed[list_key] = arr
+    encoded = json.dumps(trimmed, ensure_ascii=False)
+    if len(encoded) <= max_chars:
+        return encoded
+    fallback = {
+        "case_id": payload.get("case_id", ""),
+        "status": payload.get("status", payload.get("overall_status", "OK")),
+        "truncated": True,
+        "read_path": payload.get("slim_path") or payload.get("full_report_path") or payload.get("out_json", ""),
+    }
+    return json.dumps(fallback, ensure_ascii=False)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Parse targeted .docx manuscript into extracted_case.json")
     ap.add_argument("--docx", default="", help="Path to source .docx file (optional if --input-json provides material.path)")
     ap.add_argument("--input-json", default="", help="Path to official case input.json")
     ap.add_argument("--case-id", default="", help="Optional override for case_id")
     ap.add_argument("--out", required=True, help="Output path for extracted_case.json")
+    ap.add_argument("--slim-out", default="", help="Optional output path for DSH-safe extracted_slim.json (defaults to sibling extracted_slim.json)")
     ap.add_argument("--emit-error-result", default="", help="Optional result.json path to write structured ERROR payload if parsing fails")
     args = ap.parse_args()
 
@@ -667,12 +751,40 @@ def main() -> int:
     out_p = Path(args.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(
-        f"Parsed {result['case_id']} ({result['lang']}): "
-        f"{result['stats']['editable_items']} editable items, "
-        f"{result['stats']['highlight_spans']} yellow highlights, "
-        f"{result['stats']['readonly_blocks']} read-only blocks."
-    )
+
+    slim_p = Path(args.slim_out) if args.slim_out else (out_p.parent / "extracted_slim.json")
+    slim_view = build_slim_view(result)
+    slim_text = json.dumps(slim_view, ensure_ascii=False, separators=(",", ":")) + "\n"
+    if len(slim_text) > 7500:
+        for it in slim_view.get("editable_items", []):
+            it.pop("context_window", None)
+        slim_view["context_window_omitted_for_budget"] = True
+        slim_text = json.dumps(slim_view, ensure_ascii=False, separators=(",", ":")) + "\n"
+    slim_p.parent.mkdir(parents=True, exist_ok=True)
+    slim_p.write_text(slim_text, encoding="utf-8")
+
+    stdout_payload = {
+        "status": "OK",
+        "case_id": result["case_id"],
+        "lang": result["lang"],
+        "item_count": result["stats"]["editable_items"],
+        "highlight_spans": result["stats"]["highlight_spans"],
+        "readonly_blocks": result["stats"]["readonly_blocks"],
+        "parser_warnings_count": len(result["parser_warnings"]),
+        "full_path": str(out_p),
+        "slim_path": str(slim_p),
+        "slim_chars": len(slim_text),
+        "items_preview": [
+            {
+                "id": it["item_id"],
+                "chars": len(it["original_text"]),
+                "tells": it["ai_tells_summary"]["count"],
+                "notes": bool(it.get("comments") or it.get("table_notes")),
+            }
+            for it in slim_view["editable_items"]
+        ],
+    }
+    print(emit_compact_stdout(stdout_payload, max_chars=3000))
     return 0
 
 
