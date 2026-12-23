@@ -48,7 +48,7 @@ def is_yellow_hex(hex_str: str | None) -> bool:
         r, g, b = int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16)
     except ValueError:
         return False
-    return r >= 220 and g >= 200 and b <= 210 and (r - b) >= 40 and (g - b) >= 25
+    return r >= 220 and g >= 180 and b <= 224 and (r - b) >= 31 and (g - b) >= 25
 
 
 def load_yellow_rstyles(zf: zipfile.ZipFile) -> set[str]:

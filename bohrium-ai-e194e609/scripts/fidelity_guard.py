@@ -5,6 +5,7 @@ Enforces 5 hard locks + R1 colloquialism redline + language isolation + placehol
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import re
@@ -164,16 +165,18 @@ def _check_clause_citation_and_polarity(
             if len(o_sets) == 1 and len(r_sets) == 1:
                 ot, rt = o_sets[0], r_sets[0]
                 if len(ot) >= 2 and len(rt) >= 2:
-                    overlap = len(ot & rt) / max(1, len(ot | rt))
-                    if overlap < 0.25:
+                    jaccard = len(ot & rt) / max(1, len(ot | rt))
+                    recall = len(ot & rt) / max(1, len(ot))
+                    score = max(jaccard, recall)
+                    if score < 0.25:
                         extra_warns.append({
                             "code": "CITATION_ATTRIBUTION_SHIFT",
-                            "detail": f"Citation {cite_key} clause overlap low ({overlap:.2f}); verify attribution stayed on original claim.",
+                            "detail": f"Citation {cite_key} clause recall/overlap low (recall={recall:.2f}, jaccard={jaccard:.2f}); verify attribution stayed on original claim.",
                         })
-                    elif overlap < 0.45:
+                    elif score < 0.45:
                         extra_warns.append({
                             "code": "CITATION_CONTEXT_COMPRESSED",
-                            "detail": f"Citation {cite_key} clause tokens heavily compressed (overlap {overlap:.2f}); verify attribution.",
+                            "detail": f"Citation {cite_key} clause tokens heavily compressed (recall={recall:.2f}, jaccard={jaccard:.2f}); verify attribution.",
                         })
 
     # C. Clause-level mixed INC/DEC polarity swap & conditional negation collapse
@@ -259,14 +262,34 @@ def check_item(
             "metrics": {},
         }
 
+    # Re-extract locks fresh if cached locks lack v5 keys (zh_numerals / alnum_codes / scope / soft_hedges)
+    cached_locks = orig_item.get("must_keep_tokens") or {}
+    if "scope" in cached_locks and "zh_numerals" in (cached_locks.get("numbers_and_stats") or {}):
+        orig_locks = cached_locks
+    else:
+        orig_locks = extract_all_locks(orig_text)
+    rew_locks = extract_all_locks(rew_text)
+
     # NO_EDIT_KEEP exact verification (allows either verbatim original_text or prefix-stripped body)
     if decision == "NO_EDIT_KEEP":
+        has_prose_hl = any(
+            isinstance(h, dict)
+            and str(h.get("text", "")).strip()
+            and not re.fullmatch(r"[\[\(【]?E\d{1,3}[\]\)】]?[:：.\-、]?", str(h.get("text", "")).strip())
+            for h in (orig_item.get("highlights") or [])
+        )
+        has_ai_tells = bool(orig_locks.get("ai_tells"))
         if not config.get("allow_no_edit_keep", True) or (
             case_specific_instruction and _FORBID_KEEP_RE.search(case_specific_instruction)
         ):
             blocks.append({
                 "code": "KEEP_DECISION_DISALLOWED",
                 "detail": "NO_EDIT_KEEP is disallowed by config or case_specific_instruction.",
+            })
+        elif has_prose_hl and has_ai_tells:
+            blocks.append({
+                "code": "KEEP_DECISION_HAS_HIGHLIGHTS",
+                "detail": "NO_EDIT_KEEP is disallowed when prose yellow highlights and AI tells coexist; resolve highlighted target(s).",
             })
         elif orig_text.strip() != rew_text.strip() and _strip_item_prefix(orig_text) != _strip_item_prefix(rew_text):
             blocks.append({
@@ -278,14 +301,6 @@ def check_item(
                 "code": "MISSING_KEEP_RATIONALE",
                 "detail": "NO_EDIT_KEEP should include explicit rationale (required by C01E01 rule).",
             })
-
-    # Re-extract locks fresh if cached locks lack v5 keys (zh_numerals / alnum_codes / scope / soft_hedges)
-    cached_locks = orig_item.get("must_keep_tokens") or {}
-    if "scope" in cached_locks and "zh_numerals" in (cached_locks.get("numbers_and_stats") or {}):
-        orig_locks = cached_locks
-    else:
-        orig_locks = extract_all_locks(orig_text)
-    rew_locks = extract_all_locks(rew_text)
 
     # Lock 0: Strict language preservation (C03 English & bilingual must not leak NEW Chinese)
     cfg_lang = str(config.get("language", "auto")).lower()
@@ -399,6 +414,22 @@ def check_item(
                         warns.append({
                             "code": f"MODALITY_DROPPED_{tier.upper()}",
                             "detail": f"Original {tier} markers {o_mod['present']} rephrased/removed; verify claim strength did not increase.",
+                        })
+                elif tier == "planned_pending":
+                    _planned_grp = {"拟", "计划", "拟定", "拟采用", "拟开展", "拟构建", "拟建立", "概念方案", "研究方案", "proposed", "planned", "proposes", "conceptual"}
+                    _pending_grp = {"待验证", "尚待验证", "有待验证", "待冻结", "尚待冻结", "暂定", "未冻结", "尚未验证", "尚未得到验证", "尚未", "尚待", "有待", "仍待", "to be verified", "to be frozen", "pending", "tentative", "remain to be", "not yet"}
+                    _o_set = {str(x).lower() for x in o_mod["present"]}
+                    _r_set = {str(x).lower() for x in r_mod["present"]}
+                    _rl_mod = rew_text.lower()
+                    if (_o_set & _planned_grp) and not (_r_set & _planned_grp):
+                        blocks.append({
+                            "code": "MODALITY_DROPPED_PLANNED_INTENT",
+                            "detail": f"Planned-intent marker(s) {sorted(_o_set & _planned_grp)} dropped while pending markers remained.",
+                        })
+                    if (_o_set & _pending_grp) and not ((_r_set & _pending_grp) or any(tok in _rl_mod for tok in _pending_grp)):
+                        blocks.append({
+                            "code": "MODALITY_DROPPED_PENDING_STATUS",
+                            "detail": f"Pending/to-be-frozen marker(s) {sorted(_o_set & _pending_grp)} dropped while planned markers remained.",
                         })
 
         # Soft hedges (理论上 / in principle) -> WARN only if removed
@@ -567,6 +598,33 @@ def check_item(
                 "detail": f"Stage order '{_s1}' -> '{_s2}' appears reversed in rewrite.",
             })
 
+    # v9.2 deterministic highlight-span check + clean-data-exempt shallow-edit telemetry
+    char_sim = round(difflib.SequenceMatcher(None, orig_text, rew_text).ratio(), 3) if (orig_text or rew_text) else 1.0
+    _rew_flat = re.sub(r"\s+", "", rew_text)
+    unresolved_hls: list[str] = []
+    if decision != "NO_EDIT_KEEP":
+        for h in (orig_item.get("highlights") or []):
+            if not isinstance(h, dict):
+                continue
+            htxt = str(h.get("text", "")).strip()
+            hflat = re.sub(r"\s+", "", htxt)
+            if not hflat or re.fullmatch(r"[\[\(【]?E\d{1,3}[\]\)】]?[:：.\-、]?", hflat):
+                continue
+            if len(hflat) >= 10 and hflat in _rew_flat:
+                unresolved_hls.append(str(h.get("span_id") or htxt[:16]))
+            elif len(hflat) >= 6 and ai_before > 0 and hflat in _rew_flat:
+                unresolved_hls.append(str(h.get("span_id") or htxt[:16]))
+    if unresolved_hls:
+        warns.append({
+            "code": "UNRESOLVED_HIGHLIGHT",
+            "detail": f"Highlighted span(s) {unresolved_hls} appear verbatim in rewrite; verify targeted cleanup.",
+        })
+    if decision == "RESTRUCTURE" and ai_before > 0 and char_sim > 0.88:
+        warns.append({
+            "code": "SURFACE_EDIT_SUSPECTED",
+            "detail": f"RESTRUCTURE item has high char_similarity={char_sim} (>0.88); verify genuine structural de-AI edit vs. shallow word swap.",
+        })
+
     gate_status = "BLOCK" if blocks else ("WARN" if warns else "PASS")
     return {
         "item_id": item_id,
@@ -579,6 +637,7 @@ def check_item(
             "lang": orig_lang,
             "orig_len": len(orig_text),
             "rew_len": len(rew_text),
+            "char_similarity": char_sim,
             "ai_tells_before": ai_before,
             "ai_tells_after": ai_after,
             "numbers_preserved": not (

@@ -427,6 +427,114 @@ def run_all() -> int:
     pl, _, _ = build_result_payload(dummy_ext, dummy_draft, dummy_guard)
     ok("V8-10 NONE filtered & benign style WARN -> COMPLETED", pl["status"] == "COMPLETED" and pl["result"]["edited_items"][0]["evidence_risks"] == [], str(pl))
 
+
+    # --- v9.0 Telemetry Tests (non-blocking SURFACE_EDIT_SUSPECTED + COMPLETED status) ---
+    r_surf = check_item(
+        _item("值得注意的是，本概念方案拟通过融合红外热成像技术，不仅提升检测效率，而且为运维提供支撑，相关指标尚待冻结。"),
+        _draft("需要指出的是，本概念方案拟通过融合红外热成像技术，不仅提升检测效率，而且为运维提供支撑，相关指标尚待冻结。", decision="RESTRUCTURE"),
+        CFG,
+    )
+    ok("V9-1 shallow RESTRUCTURE triggers non-blocking SURFACE_EDIT_SUSPECTED",
+       r_surf["gate_status"] == "WARN" and any(w["code"] == "SURFACE_EDIT_SUSPECTED" for w in r_surf["warns"]) and r_surf["metrics"].get("char_similarity", 0) > 0.88,
+       str(r_surf))
+
+    dummy_guard_v9 = {
+        "overall_status": "WARN",
+        "readonly_context_unchanged": True,
+        "readonly_verification_mode": "enforced_by_write_scope",
+        "global_blocks": [],
+        "global_warns": [],
+        "item_reports": [{"item_id": "E01", "gate_status": "WARN", "blocks": [], "warns": [{"code": "SURFACE_EDIT_SUSPECTED", "detail": "sim=0.92"}], "metrics": {"numbers_preserved": True, "citations_preserved": True, "modality_preserved": True, "directions_preserved": True, "char_similarity": 0.92}}],
+    }
+    pl_v9, _, _ = build_result_payload(dummy_ext, dummy_draft, dummy_guard_v9)
+    ok("V9-2 SURFACE_EDIT_SUSPECTED does not downgrade COMPLETED", pl_v9["status"] == "COMPLETED", str(pl_v9))
+
+
+    # --- v9.2 Surgical High-ROI Tests (P0-1, P0-2, P0-4, P1-4, P1-6, 8-item E2E COMPLETED) ---
+    it_hl = _item("一方面，木质密度与最大树高随降水增加均表现出明显的上升趋势；另一方面，种子质量并未遵循相同规律。")
+    it_hl["highlights"] = [{"span_id": "E01_H1", "text": "一方面，木质密度与最大树高随降水增加均表现出明显的上升趋势；另一方面"}]
+    r_keep_hl = check_item(it_hl, _draft(it_hl["original_text"], decision="NO_EDIT_KEEP"), CFG)
+    ok("V92-1 NO_EDIT_KEEP with prose highlight -> BLOCK KEEP_DECISION_HAS_HIGHLIGHTS",
+       r_keep_hl["gate_status"] == "BLOCK" and any(b["code"] == "KEEP_DECISION_HAS_HIGHLIGHTS" for b in r_keep_hl["blocks"]),
+       str(r_keep_hl))
+
+    r_mod_part = check_item(
+        _item("该方案拟采用红外热成像技术，检测指标待冻结，实际效果待验证。"),
+        _draft("该方案采用红外热成像技术，检测指标待冻结，实际效果待验证。"),
+        CFG,
+    )
+    r_mod_para = check_item(
+        _item("该方案拟采用红外热成像技术，检测指标待冻结，实际效果待验证。"),
+        _draft("该方案计划采用红外热成像技术，检测指标尚待冻结与验证。"),
+        CFG,
+    )
+    ok("V92-2 partial modality drop (拟) -> BLOCK; valid paraphrase (拟->计划) -> PASS",
+       r_mod_part["gate_status"] == "BLOCK"
+       and any(b["code"] == "MODALITY_DROPPED_PLANNED_INTENT" for b in r_mod_part["blocks"])
+       and r_mod_para["gate_status"] != "BLOCK",
+       f"drop={r_mod_part} para={r_mod_para}")
+
+    it_data = _item("该方案采用3D激光扫描，检测精度≤2.5 mm，样本量n=120。")
+    it_data["highlights"] = [{"span_id": "E01_H1", "text": "该方案采用3D激光扫描"}]
+    r_data_clean = check_item(it_data, _draft("该方案采用3D激光扫描，检测精度≤2.5 mm，样本量n=120。", decision="LIGHT_SURGICAL"), CFG)
+    ok("V92-3 pure data sentence has zero SURFACE_EDIT_SUSPECTED false loop & catches UNRESOLVED_HIGHLIGHT",
+       not any(w["code"] == "SURFACE_EDIT_SUSPECTED" for w in r_data_clean["warns"])
+       and any(w["code"] == "UNRESOLVED_HIGHLIGHT" for w in r_data_clean["warns"]),
+       str(r_data_clean))
+
+    it_merge = _item("一方面，木质密度随降水增加而上升；另一方面，最大树高亦随之上升[2]。")
+    r_merge = check_item(it_merge, _draft("木质密度与最大树高均随降水增加而上升[2]。", decision="RESTRUCTURE"), CFG)
+    ok("V92-4 merged parallel trend citation does NOT false-warn CITATION_ATTRIBUTION_SHIFT",
+       not any(w["code"] == "CITATION_ATTRIBUTION_SHIFT" for w in r_merge["warns"]),
+       str(r_merge))
+
+    from parse_docx import is_yellow_hex as _iyh
+    ok("V92-5 is_yellow_hex covers FFC000 & FFFFE0 without false-positive on white/gray/red",
+       _iyh("FFC000") and _iyh("FFFFE0") and not _iyh("FFFFFF") and not _iyh("F2F2F2") and not _iyh("FFCCCC"),
+       "hex check failed")
+
+    # V92-6: 8-item realistic end-to-end pipeline -> COMPLETED with 0 blocks & 0 degrading warns
+    e2e_pairs = [
+        ("E01", "表2列出的裂纹检出率指标（≥90%）为本阶段暂定目标值，拟在后续风场试飞中验证。", "表2列出的裂纹检出率指标（≥90%）为本阶段暂定目标值，拟在后续风场试飞中验证。", "NO_EDIT_KEEP", []),
+        ("E02", "本概念方案拟通过融合红外热成像技术，不仅提升缺陷识别效率，而且为运维提供有力支撑，相关指标尚待冻结。", "本概念方案拟结合红外热成像技术以提高缺陷识别效率，并辅助运维决策；相关指标尚待冻结。", "RESTRUCTURE", [{"span_id": "E02_H1", "text": "不仅提升缺陷识别效率，而且为运维提供有力支撑"}]),
+        ("E03", "第一阶段拟完成接口联调，第二阶段开展风场试飞（精度≤2.5 mm）。", "第一阶段计划完成接口联调，第二阶段开展风场试飞（精度≤2.5 mm）。", "LIGHT_SURGICAL", []),
+        ("E04", "一方面，木质密度随降水增加而上升；另一方面，最大树高亦随之上升[2]。", "木质密度与最大树高均随降水增加而上升[2]。", "RESTRUCTURE", [{"span_id": "E04_H1", "text": "一方面，木质密度随降水增加而上升；另一方面"}]),
+        ("E05", "值得注意的是，种子质量例外，且在零模型检验中未显著偏离随机期望（p > 0.05）。", "种子质量例外，且在零模型检验中与随机期望无显著差异（p > 0.05）。", "LIGHT_SURGICAL", [{"span_id": "E05_H1", "text": "值得注意的是"}]),
+        ("E06", "综上所述，随海拔上升，叶面积下降，而比叶重上升（R² = 0.64）。", "随海拔上升，叶面积下降，比叶重上升（R² = 0.64）。", "LIGHT_SURGICAL", []),
+        ("E07", "Furthermore, it is important to note that the proposed framework examines self-report data (Smith, 2023).", "The proposed framework examines self-report data (Smith, 2023).", "LIGHT_SURGICAL", [{"span_id": "E07_H1", "text": "Furthermore, it is important to note that"}]),
+        ("E08", "The instructor uses \"对，然后呢\" in this constructed example to scaffold discussion (Li, 2018).", "In this constructed example, the instructor uses \"对，然后呢\" to scaffold discussion (Li, 2018).", "LIGHT_SURGICAL", []),
+    ]
+    e2e_ext = {
+        "case_id": "E2E_8_ITEM",
+        "doc_filename": "e2e.docx",
+        "doc_sha256": "a" * 64,
+        "case_specific_instruction": "",
+        "stats": {"readonly_blocks": 2},
+        "parser_warnings": [],
+        "editable_items": [],
+        "readonly_manifest": [{"block_id": "R01", "sha256": "b" * 64}],
+    }
+    e2e_draft = {"items": []}
+    for eid, otxt, rtxt, dec, hls in e2e_pairs:
+        it = _item(otxt, eid)
+        it["highlights"] = hls
+        it["original_sha256"] = "c" * 64
+        e2e_ext["editable_items"].append(it)
+        e2e_draft["items"].append({
+            "item_id": eid,
+            "c01e01_decision": dec,
+            "rewritten_text": rtxt,
+            "keep_rationale": "Crisp and free of highlights." if dec == "NO_EDIT_KEEP" else "",
+            "rationale": "Clean fidelity rewrite",
+            "evidence_risks": [],
+        })
+    from fidelity_guard import run_guard as _rg
+    e2e_guard = _rg(e2e_ext, e2e_draft, CFG)
+    e2e_payload, _, _ = build_result_payload(e2e_ext, e2e_draft, e2e_guard)
+    ok("V92-6 8-item realistic bilingual E2E -> COMPLETED with 0 blocks",
+       e2e_guard["overall_status"] != "BLOCK" and e2e_payload["status"] == "COMPLETED",
+       f"guard={e2e_guard['overall_status']} status={e2e_payload['status']} uncert={e2e_payload['uncertainties']}")
+
     print(f"ALL {passed}/{passed} ADVERSARIAL & REGRESSION TESTS PASSED!")
     return passed
 
